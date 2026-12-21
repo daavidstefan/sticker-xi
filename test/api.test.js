@@ -30,6 +30,10 @@ test("serves the server UI and checks write requests before touching Postgres", 
   const url = "http://127.0.0.1:" + server.address().port;
   assert.match(await (await fetch(url)).text(), /src="app.js"/);
   assert.equal((await fetch(url + "/db/schema.sql")).status, 404);
+  const crest = await fetch(url + "/crests/petrolul.png");
+  assert.equal(crest.status, 200);
+  assert.equal(crest.headers.get("content-type"), "image/png");
+  assert.equal((await fetch(url + "/crests/unknown.png")).status, 404);
   const put = (body, headers) =>
     fetch(url + "/api/album", { method: "PUT", body, headers });
   const headers = { "Content-Type": "application/json", "X-Sticker-XI": "1" };

@@ -1,9 +1,17 @@
 import http from "node:http";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 import pg from "pg";
 
 const files = new Map();
+const crests = new URL("./dist/crests/", import.meta.url);
+for (const name of readdirSync(crests)) {
+  if (!/^[a-z-]+\.png$/.test(name)) continue;
+  files.set("/crests/" + name, {
+    content: readFileSync(new URL(name, crests)),
+    mime: "image/png",
+  });
+}
 for (const [file, mime] of Object.entries({
   "index.html": "text/html; charset=utf-8",
   "app.js": "text/javascript; charset=utf-8",
@@ -68,7 +76,7 @@ export function createServer(pool) {
       function send(status, data = {}, type = "application/json") {
         res.writeHead(status, {
           "Content-Type": type,
-          "Cache-Control": "no-store",
+          "Cache-Control": type === "image/png" ? "public, max-age=86400" : "no-store",
           "X-Content-Type-Options": "nosniff",
           "Referrer-Policy": "no-referrer",
           "Content-Security-Policy":

@@ -482,28 +482,66 @@ document
 const ids = album.flatMap((g) => g[2]),
   valid = new Set(ids),
   key = "sticker-xi-2627-v1";
-const colors = [
-  "#8198f5",
-  "#8ed8cc",
-  "#ffce3c",
-  "#62bcff",
-  "#e1e8f6",
-  "#b7679a",
-  "#fb6073",
-  "#b05c8c",
-  "#ab77ed",
-  "#ed6060",
-  "#557dff",
-  "#de486b",
-  "#92b4fd",
-  "#ce525a",
-  "#ffda46",
-  "#47b0f4",
-  "#40b7da",
-  "#e55568",
-  "#8695c9",
-  "#62c8bc",
-];
+const crests = {
+  "Naționala României": "romania",
+  "Universitatea Craiova": "craiova",
+  "Universitatea Cluj": "u-cluj",
+  "CFR Cluj": "cfr",
+  "Dinamo București": "dinamo",
+  "Rapid București": "rapid",
+  "FC Argeș": "arges",
+  "UTA Arad": "uta",
+  FCSB: "fcsb",
+  "Oțelul Galați": "otelul",
+  "FC Botoșani": "botosani",
+  "Csíkszereda": "csikszereda",
+  "Petrolul Ploiești": "petrolul",
+  "Farul Constanța": "farul",
+  "Corvinul Hunedoara": "corvinul",
+  "Sepsi OSK": "sepsi",
+  "FC Voluntari": "voluntari",
+};
+
+// Safari can provide native feedback on a real switch tap. Keep the switches
+// outside the buttons so the forwarded event never triggers an action twice.
+const switchFeedback =
+  !navigator.vibrate &&
+  navigator.maxTouchPoints > 0 &&
+  "switch" in HTMLInputElement.prototype;
+
+function tapSurface(id) {
+  return `<label class="tap-surface" aria-hidden="true" for="${id}"></label>`;
+}
+const tileFeedback = switchFeedback ? tapSurface("tap-page") : "";
+
+function attachFeedback(root) {
+  if (!switchFeedback) return;
+  const host = root.closest("dialog") || document.body;
+  const id = host === document.body ? "tap-page" : "tap-dialog";
+  if (!$(id)) {
+    const control = document.createElement("input");
+    control.type = "checkbox";
+    control.setAttribute("switch", "");
+    control.setAttribute("aria-hidden", "true");
+    control.tabIndex = -1;
+    control.className = "tap-switch";
+    control.id = id;
+    host.append(control);
+  }
+  for (const button of root.querySelectorAll("button")) {
+    button.insertAdjacentHTML("beforeend", tapSurface(id));
+  }
+}
+if (typeof navigator.vibrate === "function") {
+  document.addEventListener("click", (event) => {
+    if (event.isTrusted && event.target.closest("button:enabled"))
+      navigator.vibrate(12);
+  }, true);
+}
+attachFeedback(document.querySelector("header"));
+attachFeedback($("tabs"));
+attachFeedback(document.querySelector("nav"));
+attachFeedback($("modal"));
 const clubs = [...new Set(album.map((g) => g[0]))];
 for (const name of clubs) $("club").add(new Option(name, name));
 const taps = [];
@@ -587,6 +625,7 @@ async function refresh() {
     $("where").textContent = "Date inaccesibile.";
     $("hint").textContent = "Verifică conexiunea sau stocarea locală.";
     $("groups").innerHTML = '<button id="retry">Reîncearcă</button>';
+    attachFeedback($("groups"));
     $("retry").onclick = refresh;
   } finally {
     lock(false);
@@ -659,6 +698,13 @@ function sections() {
 }
 function render() {
   if (!ready) return;
+  const selected = crests[$("club").value];
+  const clubIcon = $("clubIcon");
+  clubIcon.hidden = !selected;
+  if (selected && clubIcon.dataset.club !== selected) {
+    clubIcon.src = "crests/" + selected + ".png";
+    clubIcon.dataset.club = selected;
+  }
   const list = sections(),
     all = list.flatMap((g) => g[2]),
     have = all.filter(qty).length,
@@ -708,14 +754,18 @@ function render() {
           '">' +
           id +
           (n > 1 ? "<small>+" + (n - 1) + "</small>" : "") +
+          tileFeedback +
           "</button>"
         );
       })
       .join("");
+    const badge = crests[name]
+      ? `<img class="crest" width="32" height="32" alt="" src="crests/${crests[name]}.png">`
+      : '<i class="stripe"></i>';
     html +=
-      '<section class="group"><div class="split"><div class="row"><i class="stripe" style="background:' +
-      colors[clubs.indexOf(name)] +
-      '"></i><h2>' +
+      '<section class="group"><div class="split"><div class="row">' +
+      badge +
+      "<h2>" +
       name +
       (series === "Iarnă" ? " (iarnă)" : "") +
       '</h2></div><b class="count">' +
@@ -774,8 +824,9 @@ $("remove").onclick = () => {
   render();
 };
 $("tabs").onclick = (e) => {
-  if (e.target.dataset.filter) {
-    filter = e.target.dataset.filter;
+  const tab = e.target.closest("[data-filter]");
+  if (tab) {
+    filter = tab.dataset.filter;
     $("find").value = "";
     render();
   }
@@ -801,6 +852,7 @@ $("top").onclick = () => window.scrollTo({ top: 0, behavior: "smooth" });
 function openModal(title, html) {
   $("heading").textContent = title;
   $("content").innerHTML = html + '<p class="error" role="alert" id="err"></p>';
+  attachFeedback($("content"));
   $("modal").showModal();
 }
 $("close").onclick = () => $("modal").close();
@@ -810,6 +862,11 @@ $("pack").onclick = () => {
     '<p>Scrie numerele în orice ordine, separate prin spații sau virgule. Poți repeta un număr ori folosi intervale, de exemplu 12-16.</p><form id="add"><textarea id="numbers" autofocus rows="3" maxlength="16000" aria-label="Numere" placeholder="253 253 260 271 U34"></textarea><p id="result" aria-live="polite"></p><button class="gold" id="accept" disabled>Adaugă în album</button></form>',
   );
   let next = null;
+  if (switchFeedback) {
+    // A label's default action toggles the switch instead of submitting.
+    $("accept").type = "button";
+    $("accept").onclick = () => $("add").requestSubmit();
+  }
   $("numbers").oninput = () => {
     next = null;
     $("err").textContent = "";
@@ -895,10 +952,10 @@ $("share").onclick = () => {
   $("copy").onclick = async () => {
     try {
       await navigator.clipboard.writeText($("list").value);
-      $("copy").textContent = "Listă copiată";
+      $("copy").firstChild.textContent = "Listă copiată";
     } catch {
       $("list").select();
-      $("copy").textContent = document.execCommand("copy")
+      $("copy").firstChild.textContent = document.execCommand("copy")
         ? "Listă copiată"
         : "Copiază textul selectat";
     }

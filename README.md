@@ -4,6 +4,8 @@ Album personal Panini SuperLiga România 2026/27. Include 360 de stickere de baz
 
 <img src="docs/album.png" alt="Album pe mobil" width="300"> <img src="docs/mobile.png" alt="Filtrare după echipă" width="300">
 
+Emblemele provin de la [Liga Profesionistă de Fotbal](https://lpf.ro/) și [Federația Română de Fotbal](https://www.frf.ro/). Aplicația le livrează local în ambele serii ale albumului.
+
 ## Utilizare
 
 - Atinge un număr ca să îl lipești. Atingerile următoare adaugă dubluri. Insigna +2 înseamnă două exemplare pentru schimb pe lângă cel lipit.

@@ -6,8 +6,10 @@
       name="viewport"
       content="width=device-width, initial-scale=1, viewport-fit=cover"
     />
-    <meta name="theme-color" content="#f4f6fb" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#090b10" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="Sticker XI" />
     <title>Sticker XI · SuperLiga 26/27</title>
     <link rel="apple-touch-icon" href="icon.png" />
@@ -234,14 +236,19 @@
               placeholder="Caută numărul sau codul"
               aria-label="Caută numărul în tot albumul"
           /></label>
-          <select id="series" aria-label="Serie">
-            <option value="Bază">Bază (360)</option>
-            <option value="Iarnă">Iarnă (48)</option>
-            <option value="" selected>Tot albumul</option>
-          </select>
-          <select id="club" aria-label="Secțiune">
-            <option value="">Toate secțiunile</option>
-          </select>
+          <div class="picker">
+            <select id="series" aria-label="Serie">
+              <option value="Bază">Bază (360)</option>
+              <option value="Iarnă">Iarnă (48)</option>
+              <option value="" selected>Tot albumul</option>
+            </select>
+          </div>
+          <div class="picker">
+            <img id="clubIcon" alt="" width="22" height="22" hidden />
+            <select id="club" aria-label="Secțiune">
+              <option value="">Toate secțiunile</option>
+            </select>
+          </div>
         </div>
       </div>
 
