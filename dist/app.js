@@ -532,12 +532,69 @@ function attachFeedback(root) {
     button.insertAdjacentHTML("beforeend", tapSurface(id));
   }
 }
-if (typeof navigator.vibrate === "function") {
-  document.addEventListener("click", (event) => {
-    if (event.isTrusted && event.target.closest("button:enabled"))
-      navigator.vibrate(12);
-  }, true);
+// Synthesize three short, quiet mono clips once, at the device's sample rate.
+let audioContext;
+const clips = new Map();
+function makeClip(context, kind) {
+  const duration = { click: 0.045, stick: 0.105, scrape: 0.16 }[kind];
+  const rate = context.sampleRate;
+  const clip = context.createBuffer(1, Math.ceil(rate * duration), rate);
+  const samples = clip.getChannelData(0);
+  const tau = 2 * Math.PI;
+  let low = 0, mid = 0;
+  const lowMix = 1 - Math.exp(-tau * 600 / rate);
+  const midMix = 1 - Math.exp(-tau * 3900 / rate);
+  for (let i = 0; i < samples.length; i++) {
+    const t = i / rate;
+    const noise = Math.random() * 2 - 1;
+    low += lowMix * (noise - low);
+    mid += midMix * (noise - mid);
+    const paper = mid - low;
+    const fade = Math.min(1, t / 0.001, (duration - t) / 0.008);
+    let value;
+    if (kind === "click") {
+      // Short rounded tick with a soft second harmonic.
+      value = (0.105 * Math.sin(tau * 840 * t) +
+        0.035 * Math.sin(tau * 1680 * t) + 0.07 * paper) * Math.exp(-125 * t);
+    } else if (kind === "stick") {
+      // A rustle followed by a low, descending tap as the sticker lands.
+      const hit = Math.max(0, t - 0.024);
+      value = 0.19 * paper * Math.exp(-34 * t) +
+        (0.18 * Math.sin(tau * (510 - 2400 * hit) * hit) + 0.28 * low) *
+        Math.min(1, hit / 0.001) * Math.exp(-56 * hit);
+    } else {
+      // Two strokes of textured friction, tapering off at the lifted edge.
+      const strokes = Math.sin(tau * t / duration) ** 2;
+      const grain = 0.68 + 0.32 * Math.sin(tau * (88 + 360 * t) * t);
+      value = 0.27 * paper * strokes * grain * (1 - 0.42 * t / duration);
+    }
+    samples[i] = value * fade;
+  }
+  return clip;
 }
+function playSound(kind) {
+  try {
+    const Audio = window.AudioContext || window.webkitAudioContext;
+    if (!Audio) return;
+    audioContext ??= new Audio();
+    if (audioContext.state !== "running") audioContext.resume().catch(() => {});
+    if (!clips.has(kind)) clips.set(kind, makeClip(audioContext, kind));
+    const source = audioContext.createBufferSource();
+    source.buffer = clips.get(kind);
+    source.playbackRate.value = 0.97 + Math.random() * 0.06;
+    source.connect(audioContext.destination);
+    source.start();
+  } catch {
+    // Audio may be unavailable or blocked. Album actions must still work.
+  }
+}
+document.addEventListener("click", (event) => {
+  const button = event.target.closest("button:enabled");
+  if (!event.isTrusted || !button) return;
+  // Tiles and pack submissions play their own sounds after validation.
+  if (!button.dataset.id && button.id !== "accept") playSound("click");
+  navigator.vibrate?.(12);
+}, true);
 attachFeedback(document.querySelector("header"));
 attachFeedback($("tabs"));
 attachFeedback(document.querySelector("nav"));
@@ -808,12 +865,14 @@ function processTap() {
   if (busy || !ready || !taps.length) return;
   const [id, delta] = taps.shift();
   if (qty(id) + delta < 0) {
+    playSound("click");
     notify("Numărul " + id + " lipsește deja.");
     queueMicrotask(processTap);
     return;
   }
   const next = { ...counts, [id]: qty(id) + delta };
   if (!next[id]) delete next[id];
+  playSound(delta > 0 ? "stick" : "scrape");
   save(next);
 }
 $("undo").onclick = () =>
@@ -918,7 +977,10 @@ $("pack").onclick = () => {
   };
   $("add").onsubmit = (e) => {
     e.preventDefault();
-    if (next) save(next, $("result").textContent);
+    if (next) {
+      playSound("stick");
+      save(next, $("result").textContent);
+    }
   };
 };
 $("share").onclick = () => {
