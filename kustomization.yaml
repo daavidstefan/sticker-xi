@@ -3,6 +3,7 @@ kind: Kustomization
 namespace: stickerxi
 resources:
   - deploy/namespace.yaml
+  - deploy/storage.yaml
   - deploy/app.yaml
   - deploy/postgres.yaml
 configMapGenerator:

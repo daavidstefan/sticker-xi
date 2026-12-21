@@ -7,32 +7,50 @@ Safari → Caddy existent → Service sticker-xi:8787 → Deployment sticker-xi 
                                                        ↓
                               Service postgres:5432 → StatefulSet postgres (1 pod)
                                                        ↓
-                                                  PVC data-postgres-0
+                                                  PVC postgres-data
+                                                       ↓
+                                              PV stickerxi-postgres
 ```
 
 Toate resursele aplicației folosesc namespace-ul stickerxi. Nu sunt necesare alte poduri pentru v1. Caddy rulează pe gazdă. PostgreSQL are un Service headless intern și o NetworkPolicy de intrare care permite traficul aplicației pe 5432. Verifică dacă pluginul de rețea aplică politicile. Nu redirecționa 5432 pe router.
 
 ## Înainte de instalare
 
-1. Verifică pe server contextul kubectl, configurația kubeadm, arhitectura nodului și StorageClass implicită. PVC-ul cere inițial 1 GiB ReadWriteOnce. Există o singură replică pentru fiecare componentă. Actualizările pot întrerupe temporar accesul.
+1. Verifică pe server contextul kubectl și eticheta hostname a nodului ales. Există o singură replică pentru fiecare componentă. Actualizările pot întrerupe temporar accesul.
 
    ```sh
    kubectl config current-context
    kubectl -n kube-system get configmap kubeadm-config -o name
-   kubectl get nodes -L kubernetes.io/arch
-   kubectl get storageclass
+   kubectl get nodes -L kubernetes.io/arch,kubernetes.io/hostname
    ```
 
-2. În GitHub deschide Actions → Publish GHCR image → Run workflow. Alege arhitectura nodului. Fluxul manual rulează testele cu PostgreSQL 17 și publică o imagine OCI prin Podman în [GitHub Container Registry](https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-container-registry). Nu se conectează la server. Fiecare tag corespunde unui commit pentru o singură arhitectură.
+2. Pe nodul ales, pregătește directorul dedicat PostgreSQL (UID și GID 999). La prima instalare, dacă directorul există deja, verifică ce conține înainte de a continua. Nu reutiliza datele altui serviciu.
 
-   În copia destinată instalării, înlocuiește `replace-with-commit-sha` din kustomization.yaml cu SHA-ul complet din sumarul fluxului. Verifică imaginea randată cu `kubectl kustomize .` înainte de aplicare. Pentru o imagine privată, configurează în namespace un secret de tip kubernetes.io/dockerconfigjson cu acces de citire la GHCR și referă-l în spec.template.spec.imagePullSecrets din deploy/app.yaml.
-3. Creează namespace-ul cu `kubectl apply -f deploy/namespace.yaml`. Creează prin mecanismul de secrete al serverului un Secret Opaque numit `stickerxi-db` în acest namespace cu două chei independente, `admin-password` și `app-password`. Folosește valori aleatorii puternice. Aplicația primește doar app-password. Nu salva aceste valori în repo.
-4. Verifică manifestele și apoi aplică-le din directorul cu kustomization.yaml după confirmarea infrastructurii.
+   ```sh
+   sudo install -d -m 0700 -o 999 -g 999 /var/lib/stickerxi/postgres
+   df -h /var/lib/stickerxi/postgres
+   ```
+
+3. Din rădăcina proiectului, setează NODE_HOSTNAME la valoarea etichetei kubernetes.io/hostname. Volumul local static folosește ReadWriteOnce, Retain și o capacitate declarată de 2 GiB, fără StorageClass. Un director obișnuit nu impune o cotă de 2 GiB. Datele rămân pe nodul ales. Verifică starea Bound și asocierea cu stickerxi/postgres-data înainte de a porni baza.
+
+   ```sh
+   kubectl apply -f deploy/namespace.yaml
+   bash deploy/render.sh "$NODE_HOSTNAME" storage | kubectl apply --dry-run=server -f -
+   bash deploy/render.sh "$NODE_HOSTNAME" storage | kubectl apply -f -
+   kubectl -n stickerxi wait --for=jsonpath='{.status.phase}'=Bound pvc/postgres-data --timeout=60s
+   kubectl get pv stickerxi-postgres
+   kubectl -n stickerxi get pvc postgres-data
+   ```
+
+4. În GitHub deschide Actions → Publish GHCR image → Run workflow. Alege arhitectura nodului. Fluxul manual rulează testele cu PostgreSQL 17 și publică o imagine OCI prin Podman în [GitHub Container Registry](https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-container-registry). Nu se conectează la server. Fiecare tag corespunde unui commit pentru o singură arhitectură.
+
+   Setează IMAGE_SHA la SHA-ul complet din sumarul fluxului. Pentru o imagine privată, configurează în namespace un secret de tip kubernetes.io/dockerconfigjson cu acces de citire la GHCR și referă-l în spec.template.spec.imagePullSecrets din deploy/app.yaml.
+5. Creează prin mecanismul de secrete al serverului un Secret Opaque numit `stickerxi-db` în acest namespace cu două chei independente, `admin-password` și `app-password`. Folosește valori aleatorii puternice. Aplicația primește doar app-password. Nu salva aceste valori în repo.
+6. Folosește scriptul de mai jos pentru a completa numele nodului și tagul imaginii. Aplicarea directă cu `kubectl apply -k .` ar păstra valorile de substituție.
 
 ```sh
-kubectl kustomize .
-kubectl apply -k . --dry-run=server
-kubectl apply -k .
+bash deploy/render.sh "$NODE_HOSTNAME" "$IMAGE_SHA" | kubectl apply --dry-run=server -f -
+bash deploy/render.sh "$NODE_HOSTNAME" "$IMAGE_SHA" | kubectl apply -f -
 kubectl -n stickerxi rollout status statefulset/postgres
 kubectl -n stickerxi rollout status deployment/sticker-xi
 kubectl -n stickerxi get pods,svc,pvc
