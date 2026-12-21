@@ -1,0 +1,16 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: stickerxi
+resources:
+  - deploy/namespace.yaml
+  - deploy/app.yaml
+  - deploy/postgres.yaml
+configMapGenerator:
+  - name: postgres-init
+    files:
+      - 01-schema.sql=db/schema.sql
+      - 02-permissions.sql=db/permissions.sql
+images:
+  - name: sticker-xi
+    newName: ghcr.io/daavidstefan/sticker-xi
+    newTag: replace-with-commit-sha

@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="ro">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#f4f6fb" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Sticker XI" />
+    <title>Sticker XI · SuperLiga 26/27</title>
+    <link rel="apple-touch-icon" href="icon.png" />
+    <link rel="icon" href="icon.png" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="stylesheet" href="style.css" />
+    <script defer src="app.js"></script>
+  </head>
+  <body>
+    <header class="split">
+      <div class="brand">
+        <img alt="" src="icon.png" width="34" height="34" />Sticker
+        <strong>XI</strong>
+      </div>
+      <div class="row">
+        <button id="share" data-ico="swap" disabled>Schimburi</button
+        ><button
+          id="backup"
+          aria-label="Date și backup"
+          data-ico="save"
+          disabled
+        ></button>
+      </div>
+    </header>
+    <main>
+      <section class="banner">
+        <div class="cover">
+          <svg class="art" viewBox="0 0 420 258" aria-hidden="true">
+            <defs>
+              <linearGradient id="foil" x2="1" y2="1">
+                <stop stop-color="#f8ffff" />
+                <stop offset=".25" stop-color="#93b9ff" />
+                <stop offset=".5" stop-color="#fff" />
+                <stop offset=".74" stop-color="#c1fff4" />
+                <stop offset="1" stop-color="#987ade" />
+              </linearGradient>
+              <linearGradient id="sun" x2=".8" y2="1">
+                <stop stop-color="#fff698" />
+                <stop offset=".55" stop-color="#ffdc3d" />
+                <stop offset="1" stop-color="#ed9e19" />
+              </linearGradient>
+              <pattern
+                id="dots"
+                width="5"
+                height="5"
+                patternUnits="userSpaceOnUse"
+              >
+                <circle cx="2" cy="2" r="1" fill="#fff" opacity=".42" />
+              </pattern>
+              <path
+                id="shirt"
+                d="M-25 -65L-46 -59 -75 -26 -51 -6 -37 -20 -37 57 Q0 64 37 57 L37 -20 51 -6 75 -26 46 -59 25 -65 Q0 -42 -25 -65Z"
+              />
+            </defs>
+            <g
+              opacity=".36"
+              fill="none"
+              stroke="#8ebeff"
+              stroke-width="1.5"
+              transform="rotate(-15 210 128)"
+            >
+              <path
+                d="M-30 20H430V228H-30ZM200 20V228M430 63H365V182H430M-30 63H35V182H-30"
+              />
+              <circle cx="200" cy="124" r="48" />
+            </g>
+            <g transform="translate(149 149) rotate(-17)">
+              <rect
+                x="-76"
+                y="-107"
+                width="152"
+                height="214"
+                rx="10"
+                fill="url(#foil)"
+              />
+              <rect
+                x="-70"
+                y="-101"
+                width="140"
+                height="202"
+                rx="6"
+                fill="#112d78"
+              />
+              <path
+                d="M-70 10L32 -101H64L-70 53 M-70 71L70 -82V-58L-70 95"
+                fill="#2561ff"
+              />
+              <text
+                x="-57"
+                y="-65"
+                fill="white"
+                font-weight="900"
+                font-style="italic"
+                font-size="24"
+              >
+                XI
+              </text>
+            </g>
+            <g transform="translate(285 147) rotate(19)">
+              <rect
+                x="-76"
+                y="-107"
+                width="152"
+                height="214"
+                rx="10"
+                fill="url(#foil)"
+              />
+              <rect
+                x="-70"
+                y="-101"
+                width="140"
+                height="202"
+                rx="6"
+                fill="#7697ff"
+              />
+              <rect
+                x="-68"
+                y="-99"
+                width="136"
+                height="198"
+                fill="url(#dots)"
+              />
+              <path d="M-70 30L70 -85V-15L-70 98" fill="#bdd5ff" />
+            </g>
+            <g transform="translate(216 126) rotate(6)">
+              <rect
+                x="-80"
+                y="-102"
+                width="164"
+                height="222"
+                rx="10"
+                fill="#00103c"
+                opacity=".36"
+              />
+              <rect
+                x="-82"
+                y="-111"
+                width="164"
+                height="222"
+                rx="10"
+                fill="url(#foil)"
+              />
+              <rect
+                x="-76"
+                y="-105"
+                width="152"
+                height="210"
+                rx="5"
+                fill="#08216b"
+              />
+              <path d="M-76 -49L-6 -105H76V-43L-76 80Z" fill="#244ee0" />
+              <path d="M-76 92L76 -30V0L-54 105H-76Z" fill="#1167fc" />
+              <path
+                d="M-75 -104H35L-75 -10ZM75 104H-45L75 0Z"
+                fill="url(#dots)"
+              />
+              <g transform="translate(0 3) scale(.91)">
+                <use href="#shirt" y="6" fill="#051446" />
+                <use
+                  href="#shirt"
+                  fill="url(#sun)"
+                  stroke="#fff390"
+                  stroke-width="2"
+                />
+                <path
+                  d="M-25 -64Q0 -29 25 -64M-69 -33L-45 -13M69 -33L45 -13"
+                  stroke="#11379f"
+                  fill="none"
+                  stroke-width="7"
+                />
+                <path
+                  d="M-35 -19L-22 -8 -35 51M35 -19L22 -8 35 51"
+                  fill="#b1700c"
+                  opacity=".24"
+                />
+                <text
+                  x="0"
+                  y="30"
+                  text-anchor="middle"
+                  fill="#0c2883"
+                  font-family="Arial,sans-serif"
+                  font-weight="1000"
+                  font-size="51"
+                  letter-spacing="-3"
+                >
+                  26
+                </text>
+              </g>
+              <path d="M-59 80H59" stroke="#ffda46" stroke-width="4" />
+              <path d="M-32 89H32" stroke="#fff" stroke-width="3" />
+            </g>
+            <path
+              d="M126 18l3 13 13 3-13 3-3 13-3-13-13-3 13-3ZM354 155l3 15 15 3-15 3-3 15-3-15-15-3 15-3ZM310 14l2 8 8 2-8 2-2 8-2-8-8-2 8-2Z"
+              fill="white"
+            />
+          </svg>
+
+          <div class="eyebrow"><span class="flag"></span> PANINI · ROMÂNIA</div>
+          <h1>SuperLiga</h1>
+          <div class="year">2026 / 27</div>
+        </div>
+        <div class="meter">
+          <div class="stats">
+            <div><b id="owned">–</b>Lipite</div>
+            <div><b id="missing">–</b>Lipsă</div>
+            <div><b id="dupes">–</b>Dubluri</div>
+            <div><b id="percent">–</b><span id="scope">din 408</span></div>
+          </div>
+          <div class="track"><div id="bar"></div></div>
+        </div>
+      </section>
+      <div class="controls">
+        <div class="tabs" id="tabs">
+          <button data-filter="all" aria-pressed="true">Toate</button
+          ><button data-filter="have">Lipite</button
+          ><button data-filter="need">Lipsă</button
+          ><button data-filter="dup">Dubluri</button>
+        </div>
+        <div class="row">
+          <label class="search" data-ico="search"
+            ><input
+              id="find"
+              type="search"
+              placeholder="Caută numărul sau codul"
+              aria-label="Caută numărul în tot albumul"
+          /></label>
+          <select id="series" aria-label="Serie">
+            <option value="Bază">Bază (360)</option>
+            <option value="Iarnă">Iarnă (48)</option>
+            <option value="" selected>Tot albumul</option>
+          </select>
+          <select id="club" aria-label="Secțiune">
+            <option value="">Toate secțiunile</option>
+          </select>
+        </div>
+      </div>
+
+      <p id="hint">Se încarcă albumul…</p>
+      <div id="groups"></div>
+      <footer id="where" role="status"></footer>
+    </main>
+    <nav aria-label="Acțiuni album">
+      <button id="top" data-ico="up" aria-label="Sus"></button>
+      <button id="undo" data-ico="undo" aria-label="Anulează" disabled></button>
+      <button id="remove" aria-pressed="false" data-ico="minus">Scade</button>
+      <button id="pack" class="gold" data-ico="plus" disabled>
+        Adaugă plic
+      </button>
+    </nav>
+    <dialog id="modal" aria-labelledby="heading">
+      <div class="split">
+        <h2 id="heading"></h2>
+        <button id="close" aria-label="Închide" data-ico="close"></button>
+      </div>
+      <div id="content"></div>
+    </dialog>
+    <div id="notice" role="status"></div>
+  </body>
+</html>

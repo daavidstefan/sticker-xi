@@ -1,0 +1,74 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: sticker-xi
+spec:
+  type: ClusterIP
+  selector:
+    app: sticker-xi
+  ports:
+    - port: 8787
+      targetPort: http
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: sticker-xi
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: sticker-xi
+  template:
+    metadata:
+      labels:
+        app: sticker-xi
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: app
+          image: sticker-xi:v1
+          imagePullPolicy: IfNotPresent
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          ports:
+            - name: http
+              containerPort: 8787
+          env:
+            - name: PGHOST
+              value: postgres
+            - name: PGDATABASE
+              value: stickerxi
+            - name: PGUSER
+              value: sticker_app
+            - name: PGPASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: stickerxi-db
+                  key: app-password
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: http
+            timeoutSeconds: 6
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            periodSeconds: 15
+          resources:
+            requests:
+              cpu: 25m
+              memory: 64Mi
+            limits:
+              memory: 256Mi

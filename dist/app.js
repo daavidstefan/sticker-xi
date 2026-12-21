@@ -1,0 +1,965 @@
+"use strict";
+const serverMode = location.protocol !== "file:";
+const album = [
+  ["Introducere", "Bază", ["1", "2", "3"]],
+  ["Sezonul 2025/26", "Bază", ["4", "5", "6", "7", "8", "9", "10", "11"]],
+  [
+    "Naționala României",
+    "Bază",
+    ["12", "13", "14", "15", "16", "17", "18", "19", "20", "21"],
+  ],
+  [
+    "Universitatea Craiova",
+    "Bază",
+    [
+      "22",
+      "23",
+      "24",
+      "25",
+      "26",
+      "27",
+      "28",
+      "29",
+      "30",
+      "31",
+      "32",
+      "33",
+      "34",
+      "35",
+      "36",
+      "37",
+      "38",
+      "39",
+      "40",
+      "41",
+      "42",
+    ],
+  ],
+  [
+    "Universitatea Cluj",
+    "Bază",
+    [
+      "43",
+      "44",
+      "45",
+      "46",
+      "47",
+      "48",
+      "49",
+      "50",
+      "51",
+      "52",
+      "53",
+      "54",
+      "55",
+      "56",
+      "57",
+      "58",
+      "59",
+      "60",
+      "61",
+      "62",
+      "63",
+    ],
+  ],
+  [
+    "CFR Cluj",
+    "Bază",
+    [
+      "64",
+      "65",
+      "66",
+      "67",
+      "68",
+      "69",
+      "70",
+      "71",
+      "72",
+      "73",
+      "74",
+      "75",
+      "76",
+      "77",
+      "78",
+      "79",
+      "80",
+      "81",
+      "82",
+      "83",
+      "84",
+    ],
+  ],
+  [
+    "Dinamo București",
+    "Bază",
+    [
+      "85",
+      "86",
+      "87",
+      "88",
+      "89",
+      "90",
+      "91",
+      "92",
+      "93",
+      "94",
+      "95",
+      "96",
+      "97",
+      "98",
+      "99",
+      "100",
+      "101",
+      "102",
+      "103",
+      "104",
+      "105",
+    ],
+  ],
+  [
+    "Rapid București",
+    "Bază",
+    [
+      "106",
+      "107",
+      "108",
+      "109",
+      "110",
+      "111",
+      "112",
+      "113",
+      "114",
+      "115",
+      "116",
+      "117",
+      "118",
+      "119",
+      "120",
+      "121",
+      "122",
+      "123",
+      "124",
+      "125",
+      "126",
+    ],
+  ],
+  [
+    "FC Argeș",
+    "Bază",
+    [
+      "127",
+      "128",
+      "129",
+      "130",
+      "131",
+      "132",
+      "133",
+      "134",
+      "135",
+      "136",
+      "137",
+      "138",
+      "139",
+      "140",
+      "141",
+      "142",
+      "143",
+      "144",
+      "145",
+      "146",
+      "147",
+    ],
+  ],
+  [
+    "UTA Arad",
+    "Bază",
+    [
+      "148",
+      "149",
+      "150",
+      "151",
+      "152",
+      "153",
+      "154",
+      "155",
+      "156",
+      "157",
+      "158",
+      "159",
+      "160",
+      "161",
+      "162",
+      "163",
+      "164",
+      "165",
+      "166",
+      "167",
+      "168",
+    ],
+  ],
+  [
+    "FCSB",
+    "Bază",
+    [
+      "169",
+      "170",
+      "171",
+      "172",
+      "173",
+      "174",
+      "175",
+      "176",
+      "177",
+      "178",
+      "179",
+      "180",
+      "181",
+      "182",
+      "183",
+      "184",
+      "185",
+      "186",
+      "187",
+      "188",
+      "189",
+    ],
+  ],
+  [
+    "Oțelul Galați",
+    "Bază",
+    [
+      "190",
+      "191",
+      "192",
+      "193",
+      "194",
+      "195",
+      "196",
+      "197",
+      "198",
+      "199",
+      "200",
+      "201",
+      "202",
+      "203",
+      "204",
+      "205",
+      "206",
+      "207",
+      "208",
+      "209",
+      "210",
+    ],
+  ],
+  [
+    "FC Botoșani",
+    "Bază",
+    [
+      "211",
+      "212",
+      "213",
+      "214",
+      "215",
+      "216",
+      "217",
+      "218",
+      "219",
+      "220",
+      "221",
+      "222",
+      "223",
+      "224",
+      "225",
+      "226",
+      "227",
+      "228",
+      "229",
+      "230",
+      "231",
+    ],
+  ],
+  [
+    "Csíkszereda",
+    "Bază",
+    [
+      "232",
+      "233",
+      "234",
+      "235",
+      "236",
+      "237",
+      "238",
+      "239",
+      "240",
+      "241",
+      "242",
+      "243",
+      "244",
+      "245",
+      "246",
+      "247",
+      "248",
+      "249",
+      "250",
+      "251",
+      "252",
+    ],
+  ],
+  [
+    "Petrolul Ploiești",
+    "Bază",
+    [
+      "253",
+      "254",
+      "255",
+      "256",
+      "257",
+      "258",
+      "259",
+      "260",
+      "261",
+      "262",
+      "263",
+      "264",
+      "265",
+      "266",
+      "267",
+      "268",
+      "269",
+      "270",
+      "271",
+      "272",
+      "273",
+    ],
+  ],
+  [
+    "Farul Constanța",
+    "Bază",
+    [
+      "274",
+      "275",
+      "276",
+      "277",
+      "278",
+      "279",
+      "280",
+      "281",
+      "282",
+      "283",
+      "284",
+      "285",
+      "286",
+      "287",
+      "288",
+      "289",
+      "290",
+      "291",
+      "292",
+      "293",
+      "294",
+    ],
+  ],
+  [
+    "Corvinul Hunedoara",
+    "Bază",
+    [
+      "295",
+      "296",
+      "297",
+      "298",
+      "299",
+      "300",
+      "301",
+      "302",
+      "303",
+      "304",
+      "305",
+      "306",
+      "307",
+      "308",
+      "309",
+      "310",
+      "311",
+      "312",
+      "313",
+      "314",
+      "315",
+    ],
+  ],
+  [
+    "Sepsi OSK",
+    "Bază",
+    [
+      "316",
+      "317",
+      "318",
+      "319",
+      "320",
+      "321",
+      "322",
+      "323",
+      "324",
+      "325",
+      "326",
+      "327",
+      "328",
+      "329",
+      "330",
+      "331",
+      "332",
+      "333",
+      "334",
+      "335",
+      "336",
+    ],
+  ],
+  [
+    "FC Voluntari",
+    "Bază",
+    [
+      "337",
+      "338",
+      "339",
+      "340",
+      "341",
+      "342",
+      "343",
+      "344",
+      "345",
+      "346",
+      "347",
+      "348",
+      "349",
+      "350",
+      "351",
+      "352",
+      "353",
+      "354",
+      "355",
+      "356",
+      "357",
+    ],
+  ],
+  ["SuperLiga și mingea oficială", "Bază", ["358", "359", "360"]],
+  ["Universitatea Craiova", "Iarnă", ["U01", "U02", "U03"]],
+  ["Universitatea Cluj", "Iarnă", ["U04", "U05", "U06"]],
+  ["CFR Cluj", "Iarnă", ["U07", "U08", "U09"]],
+  ["Dinamo București", "Iarnă", ["U10", "U11", "U12"]],
+  ["Rapid București", "Iarnă", ["U13", "U14", "U15"]],
+  ["FC Argeș", "Iarnă", ["U16", "U17", "U18"]],
+  ["UTA Arad", "Iarnă", ["U19", "U20", "U21"]],
+  ["FCSB", "Iarnă", ["U22", "U23", "U24"]],
+  ["Oțelul Galați", "Iarnă", ["U25", "U26", "U27"]],
+  ["FC Botoșani", "Iarnă", ["U28", "U29", "U30"]],
+  ["Csíkszereda", "Iarnă", ["U31", "U32", "U33"]],
+  ["Petrolul Ploiești", "Iarnă", ["U34", "U35", "U36"]],
+  ["Farul Constanța", "Iarnă", ["U37", "U38", "U39"]],
+  ["Corvinul Hunedoara", "Iarnă", ["U40", "U41", "U42"]],
+  ["Sepsi OSK", "Iarnă", ["U43", "U44", "U45"]],
+  ["FC Voluntari", "Iarnă", ["U46", "U47", "U48"]],
+];
+const $ = (id) => document.getElementById(id);
+const icons = {
+  up: "M5 12l7-7 7 7M12 5v15",
+  save: "M4 4h16v16H4z M8 4v6h8V4 M8 20v-6h8v6",
+  swap: "M3 7h17l-4-4 M21 17H4l4 4",
+  plus: "M12 4v16M4 12h16",
+  minus: "M4 12h16",
+  undo: "M8 5L3 10l5 5M3 10h11a6 6 0 0 1 0 12",
+  close: "M6 6l12 12M6 18L18 6",
+  search: "M16 16l5 5M18 10a8 8 0 1 1-16 0 8 8 0 0 1 16 0",
+};
+document
+  .querySelectorAll("[data-ico]")
+  .forEach((el) =>
+    el.insertAdjacentHTML(
+      "afterbegin",
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' +
+        icons[el.dataset.ico] +
+        '"/></svg>',
+    ),
+  );
+const ids = album.flatMap((g) => g[2]),
+  valid = new Set(ids),
+  key = "sticker-xi-2627-v1";
+const colors = [
+  "#8198f5",
+  "#8ed8cc",
+  "#ffce3c",
+  "#62bcff",
+  "#e1e8f6",
+  "#b7679a",
+  "#fb6073",
+  "#b05c8c",
+  "#ab77ed",
+  "#ed6060",
+  "#557dff",
+  "#de486b",
+  "#92b4fd",
+  "#ce525a",
+  "#ffda46",
+  "#47b0f4",
+  "#40b7da",
+  "#e55568",
+  "#8695c9",
+  "#62c8bc",
+];
+const clubs = [...new Set(album.map((g) => g[0]))];
+for (const name of clubs) $("club").add(new Option(name, name));
+const taps = [];
+function lock(active) {
+  busy = active;
+  for (const id of ["pack", "share", "backup"])
+    $(id).disabled = active || !ready;
+  $("undo").disabled = active || !ready || !historyList.length;
+  if (!active && ready && taps.length) queueMicrotask(processTap);
+}
+let counts = {},
+  revision = 0,
+  historyList = [],
+  filter = "all",
+  deleting = false,
+  busy = false,
+  ready = false,
+  timeout;
+function notify(msg) {
+  clearTimeout(timeout);
+  $("notice").textContent = msg;
+  timeout = setTimeout(() => ($("notice").textContent = ""), 3500);
+}
+function validate(obj) {
+  if (
+    !obj ||
+    typeof obj !== "object" ||
+    Array.isArray(obj) ||
+    Object.entries(obj).some(
+      ([k, n]) =>
+        !valid.has(k) || !Number.isSafeInteger(n) || n < 0 || n > 99999,
+    )
+  )
+    throw Error("Fișierul conține numere sau cantități nevalide.");
+  return obj;
+}
+function state(data) {
+  if (!Number.isSafeInteger(data.revision))
+    throw Error("Versiune necunoscută.");
+  counts = validate(data.counts);
+  revision = data.revision;
+}
+async function request(options = {}) {
+  const res = await fetch("./api/album", {
+    cache: "no-store",
+    ...options,
+    signal: AbortSignal.timeout(8000),
+  });
+  if (res.status === 409) {
+    state(await res.json());
+    historyList = [];
+    render();
+    throw Error(
+      "Album modificat pe alt dispozitiv. Am reîncărcat datele. Repetă operația.",
+    );
+  }
+  if (!res.ok) throw Error("Server indisponibil. Reîncearcă.");
+  return res.json();
+}
+function localRead() {
+  return JSON.parse(localStorage.getItem(key) || '{"revision":0,"counts":{}}');
+}
+async function refresh() {
+  if (busy || $("modal").open) return;
+  lock(true);
+  try {
+    const fresh = serverMode ? await request() : localRead();
+    if (!ready || fresh.revision !== revision) {
+      state(fresh);
+      historyList = [];
+      ready = true;
+      render();
+    }
+    $("where").textContent = serverMode
+      ? "Sincronizat cu serverul"
+      : "Salvare locală în acest browser";
+  } catch (e) {
+    ready = false;
+    taps.length = 0;
+    historyList = [];
+    $("where").textContent = "Date inaccesibile.";
+    $("hint").textContent = "Verifică conexiunea sau stocarea locală.";
+    $("groups").innerHTML = '<button id="retry">Reîncearcă</button>';
+    $("retry").onclick = refresh;
+  } finally {
+    lock(false);
+  }
+}
+async function save(next, message, undo = false) {
+  if (!ready || busy) {
+    notify("Salvare în curs. Reîncearcă imediat.");
+    return;
+  }
+  lock(true);
+  const before = counts;
+  try {
+    validate(next);
+    if (serverMode)
+      state(
+        await request({
+          method: "PUT",
+          headers: { "Content-Type": "application/json", "X-Sticker-XI": "1" },
+          body: JSON.stringify({ revision, counts: next }),
+        }),
+      );
+    else {
+      const fresh = localRead();
+      if (fresh.revision !== revision) {
+        state(fresh);
+        historyList = [];
+        render();
+        throw Error("Colecția s-a schimbat în altă filă. Repetă operația.");
+      }
+      const payload = { revision: revision + 1, counts: next };
+      localStorage.setItem(key, JSON.stringify(payload));
+      state(payload);
+    }
+    if (undo) historyList.pop();
+    else {
+      historyList.push(before);
+      if (historyList.length > 60) historyList.shift();
+    }
+    if ($("modal").open) $("modal").close();
+    render();
+    if (message) notify(message);
+  } catch (e) {
+    taps.length = 0;
+    const msg =
+      e instanceof TypeError || e.name === "TimeoutError"
+        ? "Conexiune întreruptă. Verifică albumul înainte de a reîncerca."
+        : e.message;
+    if ($("modal").open) $("modal").close();
+    notify(msg);
+    if (serverMode) setTimeout(refresh, 100);
+  } finally {
+    lock(false);
+  }
+}
+const qty = (id) => counts[id] || 0;
+function normalize(s) {
+  return s
+    .trim()
+    .toUpperCase()
+    .replace(/^U(\d)$/, "U0$1")
+    .replace(/^0+(?=\d)/, "");
+}
+function sections() {
+  return album.filter(
+    ([name, series]) =>
+      (!$("series").value || series === $("series").value) &&
+      (!$("club").value || name === $("club").value),
+  );
+}
+function render() {
+  if (!ready) return;
+  const list = sections(),
+    all = list.flatMap((g) => g[2]),
+    have = all.filter(qty).length,
+    total = all.length;
+  const rate = total ? (have * 100) / total : 0;
+  $("owned").textContent = have;
+  $("missing").textContent = total - have;
+  $("dupes").textContent = all.reduce(
+    (a, id) => a + Math.max(0, qty(id) - 1),
+    0,
+  );
+  $("percent").textContent =
+    rate.toLocaleString("ro-RO", { maximumFractionDigits: 1 }) + "%";
+  $("dupes").classList.toggle("large", $("dupes").textContent.length > 5);
+  $("scope").textContent = "din " + total;
+  $("bar").style.width = rate + "%";
+  $("hint").textContent = deleting
+    ? "Apasă pe un număr ca să scazi un exemplar."
+    : "O atingere lipește stickerul. Repetă pentru dubluri.";
+  $("remove").setAttribute("aria-pressed", deleting);
+  $("undo").disabled = busy || !historyList.length;
+  $("groups").classList.toggle("deleting", deleting);
+  const q = normalize($("find").value);
+  const visible = (id) =>
+    q
+      ? id === q
+      : { all: true, have: qty(id) > 0, need: qty(id) === 0, dup: qty(id) > 1 }[
+          filter
+        ];
+  let html = "";
+  for (const [name, series, numbers] of list) {
+    const show = numbers.filter(visible);
+    if (!show.length) continue;
+    const tiles = show
+      .map((id) => {
+        const n = qty(id),
+          desc = id + " • " + n + (n === 1 ? " exemplar" : " exemplare");
+        return (
+          '<button class="tile ' +
+          (n > 1 ? "extra" : n ? "owned" : "") +
+          '" data-id="' +
+          id +
+          '" aria-label="' +
+          desc +
+          '" title="' +
+          desc +
+          '">' +
+          id +
+          (n > 1 ? "<small>+" + (n - 1) + "</small>" : "") +
+          "</button>"
+        );
+      })
+      .join("");
+    html +=
+      '<section class="group"><div class="split"><div class="row"><i class="stripe" style="background:' +
+      colors[clubs.indexOf(name)] +
+      '"></i><h2>' +
+      name +
+      (series === "Iarnă" ? " (iarnă)" : "") +
+      '</h2></div><b class="count">' +
+      numbers.filter(qty).length +
+      " / " +
+      numbers.length +
+      '</b></div><div class="grid">' +
+      tiles +
+      "</div></section>";
+  }
+  const focused = document.activeElement?.dataset.id;
+  $("groups").innerHTML =
+    html ||
+    '<div class="empty">' +
+      (q
+        ? "Caută un număr de la 1 la 360 sau un cod de la U01 la U48."
+        : filter === "dup"
+          ? "Nu ai dubluri în selecția curentă."
+          : filter === "need"
+            ? "Ai completat selecția!"
+            : "Nu ai stickere lipite în selecția curentă.") +
+      "</div>";
+  if (focused)
+    document
+      .querySelector('[data-id="' + focused + '"]')
+      ?.focus({ preventScroll: true });
+  document
+    .querySelectorAll("[data-filter]")
+    .forEach((b) =>
+      b.setAttribute("aria-pressed", b.dataset.filter === filter),
+    );
+}
+$("groups").onclick = (e) => {
+  const id = e.target.closest("[data-id]")?.dataset.id;
+  if (!id || !ready) return;
+  taps.push([id, deleting ? -1 : 1]);
+  processTap();
+};
+function processTap() {
+  if (busy || !ready || !taps.length) return;
+  const [id, delta] = taps.shift();
+  if (qty(id) + delta < 0) {
+    notify("Numărul " + id + " lipsește deja.");
+    queueMicrotask(processTap);
+    return;
+  }
+  const next = { ...counts, [id]: qty(id) + delta };
+  if (!next[id]) delete next[id];
+  save(next);
+}
+$("undo").onclick = () =>
+  historyList.length &&
+  save(historyList.at(-1), "Ultima modificare a fost anulată.", true);
+$("remove").onclick = () => {
+  deleting = !deleting;
+  render();
+};
+$("tabs").onclick = (e) => {
+  if (e.target.dataset.filter) {
+    filter = e.target.dataset.filter;
+    $("find").value = "";
+    render();
+  }
+};
+$("find").oninput = () => {
+  if ($("find").value) {
+    $("series").value = "";
+    $("club").value = "";
+    filter = "all";
+  }
+  render();
+};
+for (const opt of ["club", "series"])
+  $(opt).onchange = () => {
+    $("find").value = "";
+    if (!sections().length) {
+      if (opt === "series") $("club").value = "";
+      else $("series").value = "Bază";
+    }
+    render();
+  };
+$("top").onclick = () => window.scrollTo({ top: 0, behavior: "smooth" });
+function openModal(title, html) {
+  $("heading").textContent = title;
+  $("content").innerHTML = html + '<p class="error" role="alert" id="err"></p>';
+  $("modal").showModal();
+}
+$("close").onclick = () => $("modal").close();
+$("pack").onclick = () => {
+  openModal(
+    "Adaugă stickere",
+    '<p>Scrie numerele în orice ordine, separate prin spații sau virgule. Poți repeta un număr ori folosi intervale, de exemplu 12-16.</p><form id="add"><textarea id="numbers" autofocus rows="3" maxlength="16000" aria-label="Numere" placeholder="253 253 260 271 U34"></textarea><p id="result" aria-live="polite"></p><button class="gold" id="accept" disabled>Adaugă în album</button></form>',
+  );
+  let next = null;
+  $("numbers").oninput = () => {
+    next = null;
+    $("err").textContent = "";
+    $("accept").disabled = true;
+    $("result").textContent = "";
+    const raw = $("numbers").value.trim();
+    if (!raw) return;
+    const draft = { ...counts };
+    let added = 0,
+      dup = 0;
+    for (const token of raw.split(/[\s,;]+/).filter(Boolean)) {
+      const pair = token.split(/[-–]/).map(normalize),
+        [a, b = a] = pair;
+      const lo = ids.indexOf(a),
+        hi = ids.indexOf(b);
+      if (
+        pair.length > 2 ||
+        lo < 0 ||
+        hi < lo ||
+        a.startsWith("U") !== b.startsWith("U")
+      ) {
+        $("err").textContent =
+          "Verifică numărul sau intervalul „" +
+          token +
+          "”. Nu am adăugat nimic.";
+        return;
+      }
+      for (let j = lo; j <= hi; j++) {
+        const id = ids[j];
+        if (draft[id]) dup++;
+        else added++;
+        draft[id] = (draft[id] || 0) + 1;
+      }
+    }
+    if (!added && !dup) return;
+    if (Object.values(draft).some((n) => n > 99999)) {
+      $("err").textContent = "Maximum 99.999 de exemplare per număr.";
+      return;
+    }
+    next = draft;
+    $("result").textContent = "În album +" + added + "   /   Dubluri +" + dup;
+    $("accept").disabled = false;
+  };
+  $("numbers").onkeydown = (e) => {
+    if (e.key === "Enter" && !e.shiftKey) {
+      e.preventDefault();
+      if (next) $("add").requestSubmit();
+    }
+  };
+  $("add").onsubmit = (e) => {
+    e.preventDefault();
+    if (next) save(next, $("result").textContent);
+  };
+};
+$("share").onclick = () => {
+  openModal(
+    "Liste de schimb",
+    '<p id="area"></p><div class="tabs"><button id="offer">Ofer</button><button id="want">Caut</button><button id="both">Ambele</button></div><textarea id="list" readonly rows="6" aria-label="Lista de schimb"></textarea><button class="gold" id="copy">Copiază lista</button><button id="wa" style="width:100%;margin-top:10px">Deschide WhatsApp</button>',
+  );
+  const all = sections().flatMap((g) => g[2]),
+    area = [$("series").value || "Tot albumul", $("club").value]
+      .filter(Boolean)
+      .join(" • ");
+  $("area").textContent = area;
+  const offer = all
+      .filter((id) => qty(id) > 1)
+      .map((id) => id + (qty(id) > 2 ? " (×" + (qty(id) - 1) + ")" : ""))
+      .join(", "),
+    need = all.filter((id) => !qty(id)).join(", ");
+  function change(mode) {
+    for (const s of ["offer", "want", "both"])
+      $(s).setAttribute("aria-pressed", mode === s);
+    $("list").value = [
+      "Panini SuperLiga 26/27 • " + area,
+      mode !== "want" ? "Ofer: " + (offer || "fără dubluri") : "",
+      mode !== "offer" ? "Caut: " + (need || "nimic") : "",
+    ]
+      .filter(Boolean)
+      .join("\n");
+  }
+  for (const s of ["offer", "want", "both"]) $(s).onclick = () => change(s);
+  change(filter === "need" ? "want" : "offer");
+  $("copy").onclick = async () => {
+    try {
+      await navigator.clipboard.writeText($("list").value);
+      $("copy").textContent = "Listă copiată";
+    } catch {
+      $("list").select();
+      $("copy").textContent = document.execCommand("copy")
+        ? "Listă copiată"
+        : "Copiază textul selectat";
+    }
+  };
+  $("wa").onclick = () =>
+    window.open(
+      "https://wa.me/?text=" + encodeURIComponent($("list").value),
+      "_blank",
+      "noopener,noreferrer",
+    );
+};
+$("backup").onclick = () => {
+  openModal(
+    "Date și backup",
+    "<p>" +
+      (serverMode
+        ? "Albumul se salvează pe server. Reîncarcă pagina pentru a vedea schimbările de pe alt dispozitiv."
+        : "Colecția se păstrează în acest browser. Fă un backup înainte de a șterge datele browserului sau de a muta aplicația.") +
+      '</p><button id="download" class="gold">Descarcă backup JSON</button><label for="importFile">Restaurează un backup</label><input id="importFile" type="file" accept=".json"><p id="info"></p><button id="restore" hidden>Înlocuiește colecția</button>',
+  );
+  $("download").onclick = () => {
+    const link = document.createElement("a");
+    link.download =
+      "StickerXI-26-27-" + new Date().toISOString().slice(0, 10) + ".json";
+    link.href = URL.createObjectURL(
+      new Blob([JSON.stringify({ album: "SL2627", counts }, null, 2)], {
+        type: "application/json",
+      }),
+    );
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+  };
+  $("importFile").onchange = async (e) => {
+    $("restore").hidden = true;
+    $("info").textContent = "";
+    $("err").textContent = "";
+    try {
+      const file = e.target.files[0];
+      if (!file) return;
+      if (file.size > 100000) throw Error();
+      const data = JSON.parse(await file.text());
+      if (data.album !== "SL2627") throw Error();
+      const next = validate(data.counts);
+      $("info").textContent =
+        "Backup cu " +
+        Object.values(next).filter(Boolean).length +
+        " numere lipite. Restaurarea va înlocui toate cantitățile actuale.";
+      $("restore").hidden = false;
+      $("restore").onclick = () => save(next, "Colecție restaurată.");
+    } catch {
+      $("err").textContent =
+        "Alege un backup JSON valid pentru SuperLiga 26/27.";
+    }
+  };
+};
+window.addEventListener("storage", (e) => {
+  if (!serverMode && e.key === key) refresh();
+});
+window.addEventListener("focus", refresh);
+window.addEventListener("online", refresh);
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden) refresh();
+});
+refresh();

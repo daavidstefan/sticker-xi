@@ -1,0 +1,51 @@
+name: Publish GHCR image
+on:
+  workflow_dispatch:
+    inputs:
+      architecture:
+        description: Target node architecture
+        type: choice
+        required: true
+        options:
+          - amd64
+          - arm64
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  publish:
+    runs-on: ${{ inputs.architecture == 'arm64' && 'ubuntu-24.04-arm' || 'ubuntu-24.04' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Test with temporary PostgreSQL
+        run: |
+          set -euo pipefail
+          npm ci --ignore-scripts
+          password=$(openssl rand -hex 24)
+          podman run -d --name test-db -p 127.0.0.1:5432:5432 \
+            -e POSTGRES_PASSWORD="$password" docker.io/library/postgres:17-bookworm
+          trap 'podman rm -f test-db' EXIT
+          for attempt in {1..30}; do
+            if podman exec test-db pg_isready -h 127.0.0.1 -U postgres; then break; fi
+            sleep 2
+          done
+          TEST_DATABASE_URL="postgresql://postgres:$password@127.0.0.1:5432/postgres" npm test
+      - name: Build OCI image
+        run: |
+          image="ghcr.io/${GITHUB_REPOSITORY,,}:$GITHUB_SHA"
+          podman build -f Containerfile --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" -t "$image" .
+          echo "IMAGE=$image" >> "$GITHUB_ENV"
+      - name: Push image
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          echo "$GH_TOKEN" | podman login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          podman push "$IMAGE"
+          echo "Published \`$IMAGE\`" >> "$GITHUB_STEP_SUMMARY"

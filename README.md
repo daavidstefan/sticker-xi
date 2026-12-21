@@ -1,0 +1,64 @@
+# Sticker XI
+
+Album personal Panini SuperLiga România 2026/27. Include 360 de stickere de bază și 48 din actualizarea de iarnă. Catalogul din `dist/app.js` provine din trackerul Excel. Nu există sincronizare cu Excel.
+
+<img src="docs/album.png" alt="Album pe mobil" width="300"> <img src="docs/mobile.png" alt="Filtrare după echipă" width="300">
+
+## Utilizare
+
+- Atinge un număr ca să îl lipești. Atingerile următoare adaugă dubluri. Insigna +2 înseamnă două exemplare pentru schimb pe lângă cel lipit.
+- „Adaugă plic” acceptă inclusiv `1-11 13 253-262 253 U34`. Repetițiile contează. Un interval invers sau un cod invalid blochează întregul lot.
+- „Scade” comută pe eliminare. Săgeata curbată anulează ultima modificare din sesiune, inclusiv un plic întreg.
+- Filtrele de secțiune și serie determină progresul și listele de schimb. Căutarea unui număr trece la tot albumul. WhatsApp deschide un mesaj pe care îl trimiți tu.
+- Din pictograma cu dischetă poți exporta și restaura un backup JSON. Restaurarea **înlocuiește** colecția. Formatul existent `SL2627` este compatibil.
+- Pe iPhone, deschide site-ul în Safari, apoi Partajare → Adaugă pe ecranul principal. Manifestul și pictograma sunt în `dist/`. Varianta web necesită conexiune, fără scrieri offline în așteptare. La revenirea în aplicație se recitește albumul.
+
+## Dezvoltare
+
+Pentru o previzualizare locală deschide `dist/index.html` direct, cu restul directorului alături. Modul file folosește localStorage și cheia originală. Păstrează browserul, profilul și calea fișierului. Exportă datele înainte de a muta fișiere. Importă apoi backupul în aplicația de pe server. Nu există migrare automată din browser sau SQLite.
+
+Pentru server folosește Node.js 22 și PostgreSQL 17. Într-o bază **nouă** configurează variabilele libpq PGHOST, PGPORT, PGDATABASE, PGUSER și PGPASSWORD pentru administrator. Setează APP_PASSWORD separat cu o parolă aleatorie pentru aplicație, în afara Git. Exemplu pentru un shell POSIX cu aceste variabile deja definite:
+
+```sh
+npm ci
+psql -v ON_ERROR_STOP=1 -f db/schema.sql -f db/permissions.sql
+export PGUSER=sticker_app PGPASSWORD="$APP_PASSWORD"
+unset APP_PASSWORD
+npm start
+```
+
+Deschide http://127.0.0.1:8787/. HOST și PORT sunt configurabile. Serverul livrează doar resursele declarate în `server.js`. GET /healthz verifică procesul. GET /readyz verifică și citirea albumului.
+
+`npm test` verifică validarea și cererile HTTP. Setează TEST_DATABASE_URL către o bază de test cu drept de creare de scheme pentru a include testul de concurență și separare între proprietari. Acesta creează și elimină o schemă proprie.
+
+## Schema PostgreSQL
+
+```mermaid
+erDiagram
+  owners ||--o{ albums : detine
+  owners ||--o| personal_album : desemnat
+  owners {
+    uuid id PK
+    timestamptz created_at
+  }
+  albums {
+    uuid owner_id PK,FK
+    text edition PK
+    bigint revision
+    jsonb counts
+    timestamptz updated_at
+  }
+  personal_album {
+    boolean singleton PK
+    uuid owner_id FK
+  }
+```
+
+- `owners` reprezintă proprietari fără credențiale. `personal_album` conține un singur rând pentru proprietarul implicit din v1. Cheia booleană admite doar true.
+- `albums` are un rând pentru fiecare pereche proprietar–ediție. Pentru cele 408 coduri, citirea și scrierea întregului album într-un document JSONB păstrează operațiile atomice. Exemplul `{"253":3,"U48":1}` înseamnă două dubluri la 253. Absența unui cod înseamnă zero.
+- GET /api/album întoarce revision și counts. PUT /api/album acceptă exact aceste câmpuri, cu Content-Type application/json și X-Sticker-XI setat la 1. Serverul validează codurile și cantitățile întregi între 0 și 99999. UPDATE verifică proprietarul, ediția și revizia. La conflict, HTTP 409 aduce starea curentă și interfața șterge istoricul local de anulare.
+- La introducerea conturilor, leagă identitățile verificate de owners.id, atribuie explicit albumul personal titularului și înlocuiește resolveOwner cu rezolvarea sesiunii. Creează câte un album pentru fiecare proprietar nou. Clientul nu alege owner_id. **V1 nu autentifică vizitatorii.** Toți cei care pot accesa API-ul pot citi și modifica același album.
+
+## Kubernetes
+
+Manifestele se află în [deploy](deploy/), cu [Kustomize](kustomization.yaml) la rădăcină. Vezi [pașii de instalare](docs/deployment.md).

@@ -1,0 +1,6 @@
+# Separate site on the host. Public read/write access in v1.
+# Set STICKERXI_UPSTREAM to the reachable ClusterIP:8787 in Caddy's environment.
+album.example.com {
+    encode zstd gzip
+    reverse_proxy {$STICKERXI_UPSTREAM}
+}

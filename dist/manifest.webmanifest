@@ -1,0 +1,11 @@
+{
+  "name": "Sticker XI",
+  "short_name": "Sticker XI",
+  "lang": "ro",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "theme_color": "#f4f6fb",
+  "background_color": "#f4f6fb",
+  "icons": [{ "src": "/icon.png", "type": "image/png", "sizes": "512x512" }]
+}

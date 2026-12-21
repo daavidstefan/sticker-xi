@@ -1,0 +1,67 @@
+# Instalare pe server
+
+Traseu propus pentru album.example.com prin HTTPS
+
+```text
+Safari → Caddy existent → Service sticker-xi:8787 → Deployment sticker-xi (1 pod)
+                                                       ↓
+                              Service postgres:5432 → StatefulSet postgres (1 pod)
+                                                       ↓
+                                                  PVC data-postgres-0
+```
+
+Toate resursele aplicației folosesc namespace-ul stickerxi. Nu sunt necesare alte poduri pentru v1. Caddy rulează pe gazdă. PostgreSQL are un Service headless intern și o NetworkPolicy de intrare care permite traficul aplicației pe 5432. Verifică dacă pluginul de rețea aplică politicile. Nu redirecționa 5432 pe router.
+
+## Înainte de instalare
+
+1. Verifică pe server contextul kubectl, configurația kubeadm, arhitectura nodului și StorageClass implicită. PVC-ul cere inițial 1 GiB ReadWriteOnce. Există o singură replică pentru fiecare componentă. Actualizările pot întrerupe temporar accesul.
+
+   ```sh
+   kubectl config current-context
+   kubectl -n kube-system get configmap kubeadm-config -o name
+   kubectl get nodes -L kubernetes.io/arch
+   kubectl get storageclass
+   ```
+
+2. În GitHub deschide Actions → Publish GHCR image → Run workflow. Alege arhitectura nodului. Fluxul manual rulează testele cu PostgreSQL 17 și publică o imagine OCI prin Podman în [GitHub Container Registry](https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-container-registry). Nu se conectează la server. Fiecare tag corespunde unui commit pentru o singură arhitectură.
+
+   În copia destinată instalării, înlocuiește `replace-with-commit-sha` din kustomization.yaml cu SHA-ul complet din sumarul fluxului. Verifică imaginea randată cu `kubectl kustomize .` înainte de aplicare. Pentru o imagine privată, configurează în namespace un secret de tip kubernetes.io/dockerconfigjson cu acces de citire la GHCR și referă-l în spec.template.spec.imagePullSecrets din deploy/app.yaml.
+3. Creează namespace-ul cu `kubectl apply -f deploy/namespace.yaml`. Creează prin mecanismul de secrete al serverului un Secret Opaque numit `stickerxi-db` în acest namespace cu două chei independente, `admin-password` și `app-password`. Folosește valori aleatorii puternice. Aplicația primește doar app-password. Nu salva aceste valori în repo.
+4. Verifică manifestele și apoi aplică-le din directorul cu kustomization.yaml după confirmarea infrastructurii.
+
+```sh
+kubectl kustomize .
+kubectl apply -k . --dry-run=server
+kubectl apply -k .
+kubectl -n stickerxi rollout status statefulset/postgres
+kubectl -n stickerxi rollout status deployment/sticker-xi
+kubectl -n stickerxi get pods,svc,pvc
+kubectl -n stickerxi port-forward service/sticker-xi 8787:8787
+```
+
+Testează la http://127.0.0.1:8787 pe mașina cu port-forward. Verifică /readyz, salvarea și recitirea. Port-forward este temporar.
+
+## HTTPS
+
+Înlocuiește album.example.com cu domeniul tău. Verifică actualizarea DDNS inclusiv pentru IPv6 dacă există AAAA. Caddy rulează direct pe sistemul de operare. Verifică de pe gazdă accesul la Service înainte de a adăuga [blocul Caddy](../deploy/Caddyfile.example) separat de celelalte site-uri.
+
+```sh
+ip=$(kubectl -n stickerxi get service sticker-xi -o jsonpath='{.spec.clusterIP}')
+curl -fsS "http://${ip}:8787/readyz"
+```
+
+Dacă testul răspunde cu HTTP 200, setează STICKERXI_UPSTREAM în mediul serviciului Caddy la valoarea IP:8787 verificată. Dacă recreezi Service-ul, verifică din nou IP-ul. Păstrează configurația celuilalt site și verifică ambele domenii după activare.
+
+**V1 are acces public fără autentificare.** HTTPS protejează transportul. Oricine descoperă adresa poate citi și înlocui colecția. Numele domeniului poate apărea în [jurnalele publice de certificate](https://letsencrypt.org/docs/ct-logs/). Folosește date de test și păstrează backupuri separate.
+
+## Date și recuperare
+
+Scripturile SQL din ConfigMap rulează în ordinea 01, 02 la prima inițializare a unui volum gol. Modificările ulterioare de schemă necesită migrări explicite. Schimbarea Secret-ului singură nu rotește parolele din baza existentă. Păstrează PVC-ul la actualizări și nu șterge namespace-ul pentru redeploy.
+
+Un volum persistent nu asigură singur recuperarea. Înainte de actualizări exportă JSON și păstrează o copie PostgreSQL în afara nodului. Exemplu dintr-un shell Linux, într-un director privat de backup:
+
+```sh
+kubectl -n stickerxi exec postgres-0 -- pg_dump -U postgres -d stickerxi -Fc > "stickerxi-$(date +%Y%m%d-%H%M%S).dump"
+```
+
+Testează restaurarea cu pg_restore într-o bază separată cu rolul sticker_app disponibil. Verifică proprietarul, revizia și cantitățile înainte de a schimba baza activă.
