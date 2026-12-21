@@ -12,6 +12,5 @@ configMapGenerator:
       - 01-schema.sql=db/schema.sql
       - 02-permissions.sql=db/permissions.sql
 images:
-  - name: sticker-xi
-    newName: ghcr.io/daavidstefan/sticker-xi
+  - name: ghcr.io/daavidstefan/sticker-xi
     newTag: replace-with-commit-sha

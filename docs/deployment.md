@@ -59,6 +59,20 @@ kubectl -n stickerxi port-forward service/sticker-xi 8787:8787
 
 Testează la http://127.0.0.1:8787 pe mașina cu port-forward. Verifică /readyz, salvarea și recitirea. Port-forward este temporar.
 
+## Actualizări prin Argo CD
+
+După instalarea inițială, aplică [exemplul Application](../deploy/argocd.yaml.example) pe clusterul de administrare Argo CD, înlocuind URL-ul de destinație cu adresa exactă a clusterului înregistrat. Verifică dacă proiectul permite repo-ul și destinația. În namespace-ul stickerxi trebuie să existe deja Secret-ul și baza inițializată. Nu pune datele de conectare în Git.
+
+Argo CD urmărește exclusiv `deploy/app.yaml` din main (Service și Deployment). Prima sincronizare schimbă referința imaginii de la tag la digest și poate produce o scurtă întrerupere din cauza strategiei Recreate. Verifică starea Synced/Healthy, apoi /readyz și /api/album. Nu mai reaplica instalarea completă pentru o actualizare obișnuită a aplicației.
+
+Un push pe main care modifică server.js, dist/, package*.json, Containerfile, .containerignore sau workflow-ul pornește testele și build-ul AMD64. După publicarea în GHCR, jobul promote scrie digestul în deploy/app.yaml dacă main este încă la commitul testat. Repo-ul trebuie să permită push cu GITHUB_TOKEN. Un push limitat la deploy/ nu declanșează alt build. Rularea manuală publică imaginea fără a modifica manifestul. După commitul botului, actualizează copia locală cu `git pull --ff-only`.
+
+### Când se schimbă schema
+
+Scripturile de inițializare nu se reaplică pe o bază existentă. Argo CD nu rulează migrări SQL. Pentru o versiune care depinde de o schimbare de schemă, pregătește separat migrarea și actualizează schema pentru instalările noi. Testează migrarea pe o copie cu date, fă backup și aplică întâi modificările compatibile cu versiunea curentă. Acordă explicit rolului sticker_app numai drepturile necesare asupra noilor tabele. Verifică datele și permisiunile înainte de push-ul codului dependent pe main.
+
+La redenumiri sau eliminări de coloane, păstrează vechea structură până când aplicația nu o mai folosește. Revenirea la un digest anterior nu anulează operațiile SQL.
+
 ## HTTPS
 
 Înlocuiește album.example.com cu domeniul tău. Verifică actualizarea DDNS inclusiv pentru IPv6 dacă există AAAA. Caddy rulează direct pe sistemul de operare. Verifică de pe gazdă accesul la Service înainte de a adăuga [blocul Caddy](../deploy/Caddyfile.example) separat de celelalte site-uri.

@@ -1,5 +1,14 @@
 name: Publish GHCR image
 on:
+  push:
+    branches: [main]
+    paths:
+      - 'dist/**'
+      - 'server.js'
+      - 'package*.json'
+      - 'Containerfile'
+      - '.containerignore'
+      - '.github/workflows/image.yml'
   workflow_dispatch:
     inputs:
       architecture:
@@ -10,12 +19,15 @@ on:
           - amd64
           - arm64
 
-permissions:
-  contents: read
-  packages: write
+permissions: {}
 
 jobs:
   publish:
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      digest: ${{ steps.upload.outputs.digest }}
     runs-on: ${{ inputs.architecture == 'arm64' && 'ubuntu-24.04-arm' || 'ubuntu-24.04' }}
     steps:
       - uses: actions/checkout@v4
@@ -43,9 +55,43 @@ jobs:
           podman build -f Containerfile --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" -t "$image" .
           echo "IMAGE=$image" >> "$GITHUB_ENV"
       - name: Push image
+        id: upload
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           echo "$GH_TOKEN" | podman login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
-          podman push "$IMAGE"
+          podman push --digestfile="$RUNNER_TEMP/digest" "$IMAGE"
+          digest=$(cat "$RUNNER_TEMP/digest")
+          [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]]
+          echo "digest=$digest" >> "$GITHUB_OUTPUT"
           echo "Published \`$IMAGE\`" >> "$GITHUB_STEP_SUMMARY"
+
+  promote:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: publish
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Update the Argo CD manifest for the tested commit
+        env:
+          DIGEST: ${{ needs.publish.outputs.digest }}
+        run: |
+          set -euo pipefail
+          if [[ $(git rev-parse HEAD) != "$GITHUB_SHA" ]]; then
+            echo "::warning::main has advanced. Skipping stale release."
+            exit 0
+          fi
+          [[ "$DIGEST" =~ ^sha256:[0-9a-f]{64}$ ]]
+          image="ghcr.io/${GITHUB_REPOSITORY,,}@$DIGEST"
+          sed -i -E "s|^( +image: )ghcr.io/${GITHUB_REPOSITORY,,}@sha256:[0-9a-f]{64}$|\1$image|" deploy/app.yaml
+          grep -Fxq "          image: $image" deploy/app.yaml
+          if git diff --quiet -- deploy/app.yaml; then exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- deploy/app.yaml
+          git commit -m "Deploy Sticker XI ${GITHUB_SHA:0:12}"
+          git push origin HEAD:main
