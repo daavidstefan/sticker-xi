@@ -33,7 +33,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: app
-          image: ghcr.io/daavidstefan/sticker-xi@sha256:a33ebd58a7d802157e9ac40b9102ef8e1e116781df0b6ea44ec7ebfea1e7e725
+          image: ghcr.io/daavidstefan/sticker-xi@sha256:8834f13f8be1e58be71eea4c4f5a824e3e2f1836fb3f260df507e0cce82ed29a
           imagePullPolicy: IfNotPresent
           securityContext:
             allowPrivilegeEscalation: false
