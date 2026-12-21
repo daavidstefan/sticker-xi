@@ -252,17 +252,19 @@
         </div>
       </div>
 
-      <p id="hint">Se încarcă albumul…</p>
+      <p id="hint" role="status">Se încarcă albumul…</p>
       <div id="groups"></div>
       <footer id="where" role="status"></footer>
     </main>
-    <nav aria-label="Acțiuni album">
+    <nav id="actions" aria-label="Acțiuni album">
       <button id="top" data-ico="up" aria-label="Sus"></button>
-      <button id="undo" data-ico="undo" aria-label="Anulează" disabled></button>
-      <button id="remove" aria-pressed="false" data-ico="minus">Scade</button>
-      <button id="pack" class="gold" data-ico="plus" disabled>
-        Adaugă plic
+      <button id="edit" data-ico="edit" disabled>Editează</button>
+      <button id="undo" data-ico="undo" aria-label="Anulează" hidden disabled></button>
+      <button id="remove" aria-pressed="false" data-ico="minus" hidden>Scade</button>
+      <button id="pack" class="gold" data-ico="plus" aria-label="Adaugă plic" disabled>
+        <span id="packLabel">Adaugă plic</span>
       </button>
+      <button id="done" class="gold" data-ico="check" hidden>Gata</button>
     </nav>
     <dialog id="modal" aria-labelledby="heading">
       <div class="split">

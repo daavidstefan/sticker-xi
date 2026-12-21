@@ -2,17 +2,18 @@
 
 Album personal Panini SuperLiga România 2026/27. Include 360 de stickere de bază și 48 din actualizarea de iarnă. Catalogul din `dist/app.js` provine din trackerul Excel. Nu există sincronizare cu Excel.
 
-<img src="docs/album.png" alt="Album pe mobil" width="300"> <img src="docs/mobile.png" alt="Filtrare după echipă" width="300">
+<img src="docs/album.png" alt="Vizualizarea albumului" width="250"> <img src="docs/details.png" alt="Detaliile unui sticker" width="250"> <img src="docs/mobile.png" alt="Editarea unei echipe" width="250">
 
 Emblemele provin de la [Liga Profesionistă de Fotbal](https://lpf.ro/) și [Federația Română de Fotbal](https://www.frf.ro/). Aplicația le livrează local în ambele serii ale albumului.
 
 ## Utilizare
 
-- Atinge un număr ca să îl lipești. Atingerile următoare adaugă dubluri. Insigna +2 înseamnă două exemplare pentru schimb pe lângă cel lipit.
-- „Adaugă plic” acceptă inclusiv `1-11 13 253-262 253 U34`. Repetițiile contează. Un interval invers sau un cod invalid blochează întregul lot.
+- Albumul pornește în vizualizare. Atinge un număr pentru a vedea secțiunea, seria, starea, numărul de exemplare și dublurile disponibile pentru schimb.
+- Apasă „Editează” și atinge un număr ca să îl lipești. Atingerile următoare adaugă dubluri. Fiecare modificare se salvează imediat. „Gata”, trecerea în fundal sau cinci minute de inactivitate încheie editarea și dezactivează „Scade”.
+- „Adaugă plic” deschide formularul direct din ambele moduri. Acceptă inclusiv `1-11 13 253-262 253 U34`. Repetițiile contează. Un interval invers sau un cod invalid blochează întregul lot.
 - „Scade” comută pe eliminare. Săgeata curbată anulează ultima modificare din sesiune, inclusiv un plic întreg.
 - Filtrele de secțiune și serie determină progresul și listele de schimb. Căutarea unui număr trece la tot albumul. WhatsApp deschide un mesaj pe care îl trimiți tu.
-- Din pictograma cu dischetă poți exporta și restaura un backup JSON. Restaurarea **înlocuiește** colecția. Formatul existent `SL2627` este compatibil.
+- Din pictograma cu dischetă poți exporta un backup JSON oricând. Restaurarea este disponibilă în editare și **înlocuiește** colecția. Formatul existent `SL2627` este compatibil.
 - Pe iPhone, deschide site-ul în Safari, apoi Partajare → Adaugă pe ecranul principal. Manifestul și pictograma sunt în `dist/`. Varianta web necesită conexiune, fără scrieri offline în așteptare. La revenirea în aplicație se recitește albumul.
 
 ## Dezvoltare

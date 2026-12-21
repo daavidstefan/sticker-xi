@@ -460,6 +460,8 @@ const album = [
 ];
 const $ = (id) => document.getElementById(id);
 const icons = {
+  edit: "M16 4l4 4M4 20l5-1L21 7a2.8 2.8 0 0 0-4-4L5 15z",
+  check: "M4 12l5 5L20 6",
   up: "M5 12l7-7 7 7M12 5v15",
   save: "M4 4h16v16H4z M8 4v6h8V4 M8 20v-6h8v6",
   swap: "M3 7h17l-4-4 M21 17H4l4 4",
@@ -604,7 +606,7 @@ for (const name of clubs) $("club").add(new Option(name, name));
 const taps = [];
 function lock(active) {
   busy = active;
-  for (const id of ["pack", "share", "backup"])
+  for (const id of ["pack", "share", "backup", "edit"])
     $(id).disabled = active || !ready;
   $("undo").disabled = active || !ready || !historyList.length;
   if (!active && ready && taps.length) queueMicrotask(processTap);
@@ -613,10 +615,44 @@ let counts = {},
   revision = 0,
   historyList = [],
   filter = "all",
+  editing = false,
   deleting = false,
   busy = false,
   ready = false,
   timeout;
+const editIdleMs = 5 * 60 * 1000;
+let editTimer, editDeadline;
+
+function setEditing(active) {
+  editing = active;
+  deleting = false;
+  clearTimeout(editTimer);
+  if (active) resetEditTimer();
+  $("actions").classList.toggle("editing", active);
+  for (const id of ["top", "edit"]) $(id).hidden = active;
+  for (const id of ["undo", "remove", "done"]) $(id).hidden = !active;
+  $("packLabel").textContent = active ? "Plic" : "Adaugă plic";
+  if (!active && $("modal").open && $("importFile")) $("modal").close();
+  render();
+}
+
+function resetEditTimer() {
+  clearTimeout(editTimer);
+  editDeadline = Date.now() + editIdleMs;
+  editTimer = setTimeout(() => setEditing(false), editIdleMs);
+}
+
+function recordActivity() {
+  if (!editing) return;
+  // Timers can be delayed by a sleeping phone. Check before handling a tap.
+  if (Date.now() >= editDeadline) setEditing(false);
+  else resetEditTimer();
+}
+for (const event of ["pointerdown", "keydown", "input", "scroll", "click"]) {
+  document.addEventListener(event, recordActivity, { passive: true, capture: true });
+}
+$("edit").onclick = () => setEditing(true);
+$("done").onclick = () => setEditing(false);
 function notify(msg) {
   clearTimeout(timeout);
   $("notice").textContent = msg;
@@ -677,6 +713,7 @@ async function refresh() {
       : "Salvare locală în acest browser";
   } catch (e) {
     ready = false;
+    if (editing) setEditing(false);
     taps.length = 0;
     historyList = [];
     $("where").textContent = "Date inaccesibile.";
@@ -778,9 +815,11 @@ function render() {
   $("dupes").classList.toggle("large", $("dupes").textContent.length > 5);
   $("scope").textContent = "din " + total;
   $("bar").style.width = rate + "%";
-  $("hint").textContent = deleting
-    ? "Apasă pe un număr ca să scazi un exemplar."
-    : "O atingere lipește stickerul. Repetă pentru dubluri.";
+  $("hint").textContent = !editing
+    ? "Atinge un număr pentru detalii."
+    : deleting
+      ? "Mod editare · Atinge un număr ca să scazi un exemplar."
+      : "Mod editare · Atinge pentru lipire sau dubluri.";
   $("remove").setAttribute("aria-pressed", deleting);
   $("undo").disabled = busy || !historyList.length;
   $("groups").classList.toggle("deleting", deleting);
@@ -798,7 +837,8 @@ function render() {
     const tiles = show
       .map((id) => {
         const n = qty(id),
-          desc = id + " • " + n + (n === 1 ? " exemplar" : " exemplare");
+          action = !editing ? "Detalii" : deleting ? "Scade" : "Adaugă",
+          desc = action + " #" + id + " • " + n + (n === 1 ? " exemplar" : " exemplare");
         return (
           '<button class="tile ' +
           (n > 1 ? "extra" : n ? "owned" : "") +
@@ -858,6 +898,13 @@ function render() {
 $("groups").onclick = (e) => {
   const id = e.target.closest("[data-id]")?.dataset.id;
   if (!id || !ready) return;
+  if (!editing) {
+    playSound("click");
+    if (busy) return notify("Se actualizează albumul. Reîncearcă imediat.");
+    showSticker(id);
+    return;
+  }
+  // Finish all taps accepted in edit mode, even if Gata is pressed during a save.
   taps.push([id, deleting ? -1 : 1]);
   processTap();
 };
@@ -876,9 +923,11 @@ function processTap() {
   save(next);
 }
 $("undo").onclick = () =>
+  editing &&
   historyList.length &&
   save(historyList.at(-1), "Ultima modificare a fost anulată.", true);
 $("remove").onclick = () => {
+  if (!editing) return;
   deleting = !deleting;
   render();
 };
@@ -915,6 +964,27 @@ function openModal(title, html) {
   $("modal").showModal();
 }
 $("close").onclick = () => $("modal").close();
+function showSticker(id) {
+  const [name, series] = album.find(([, , numbers]) => numbers.includes(id));
+  const total = qty(id);
+  const badge = crests[name]
+    ? `<img width="42" height="42" alt="" src="crests/${crests[name]}.png">`
+    : "";
+  openModal("Detalii sticker", `
+    <div class="sticker-info">
+      ${badge}
+      <strong>#${id}</strong>
+      <h3>${name}</h3>
+      <span>${series === "Iarnă" ? "Actualizarea de iarnă" : "Seria de bază"}</span>
+    </div>
+    <dl class="quantities">
+      <div><dt>Stare</dt><dd class="${total ? "collected" : ""}">${total ? "✓ Lipit" : "Lipsă"}</dd></div>
+      <div><dt>Exemplare totale</dt><dd>${total}</dd></div>
+      <div><dt>Disponibile la schimb</dt><dd>${Math.max(0, total - 1)}</dd></div>
+    </dl>
+    <button class="gold" id="dismiss">Închide</button>`);
+  $("dismiss").onclick = () => $("modal").close();
+}
 $("pack").onclick = () => {
   openModal(
     "Adaugă stickere",
@@ -1036,7 +1106,10 @@ $("backup").onclick = () => {
       (serverMode
         ? "Albumul se salvează pe server. Reîncarcă pagina pentru a vedea schimbările de pe alt dispozitiv."
         : "Colecția se păstrează în acest browser. Fă un backup înainte de a șterge datele browserului sau de a muta aplicația.") +
-      '</p><button id="download" class="gold">Descarcă backup JSON</button><label for="importFile">Restaurează un backup</label><input id="importFile" type="file" accept=".json"><p id="info"></p><button id="restore" hidden>Înlocuiește colecția</button>',
+      '</p><button id="download" class="gold">Descarcă backup JSON</button>' +
+      (editing
+        ? '<label for="importFile">Restaurează un backup</label><input id="importFile" type="file" accept=".json"><p id="info"></p><button id="restore" hidden>Înlocuiește colecția</button>'
+        : "<p>Pentru restaurare, apasă „Editează”, apoi deschide din nou acest meniu.</p>"),
   );
   $("download").onclick = () => {
     const link = document.createElement("a");
@@ -1050,6 +1123,7 @@ $("backup").onclick = () => {
     link.click();
     setTimeout(() => URL.revokeObjectURL(link.href), 1000);
   };
+  if (!editing) return;
   $("importFile").onchange = async (e) => {
     $("restore").hidden = true;
     $("info").textContent = "";
@@ -1066,7 +1140,7 @@ $("backup").onclick = () => {
         Object.values(next).filter(Boolean).length +
         " numere lipite. Restaurarea va înlocui toate cantitățile actuale.";
       $("restore").hidden = false;
-      $("restore").onclick = () => save(next, "Colecție restaurată.");
+      $("restore").onclick = () => editing && save(next, "Colecție restaurată.");
     } catch {
       $("err").textContent =
         "Alege un backup JSON valid pentru SuperLiga 26/27.";
@@ -1078,7 +1152,13 @@ window.addEventListener("storage", (e) => {
 });
 window.addEventListener("focus", refresh);
 window.addEventListener("online", refresh);
+function leaveAlbum() {
+  if (editing) setEditing(false);
+  if ($("modal").open && $("dismiss")) $("modal").close();
+}
+window.addEventListener("pagehide", leaveAlbum);
 document.addEventListener("visibilitychange", () => {
-  if (!document.hidden) refresh();
+  if (document.hidden) leaveAlbum();
+  else refresh();
 });
 refresh();

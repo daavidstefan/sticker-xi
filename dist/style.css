@@ -398,8 +398,28 @@ nav button {
   gap: 5px;
   border-radius: 17px;
 }
-#pack {
+#edit,
+#pack,
+#done {
   flex: 1;
+  white-space: nowrap;
+}
+#edit {
+  color: var(--blue);
+  background: #293650;
+}
+nav.editing {
+  border-color: #608ff0;
+}
+nav.editing #pack {
+  color: var(--blue);
+  background: #293650;
+}
+body:has(nav.editing) #hint {
+  color: var(--blue);
+}
+body:has(#remove[aria-pressed="true"]) #hint {
+  color: #ff8995;
 }
 #notice {
   bottom: calc(86px + var(--safe));
@@ -455,6 +475,51 @@ dialog .gold {
   margin-top: 12px;
   min-height: 48px;
 }
+.sticker-info {
+  text-align: center;
+  margin: 8px 0 20px;
+}
+.sticker-info img {
+  object-fit: contain;
+}
+.sticker-info strong {
+  display: block;
+  font-size: 38px;
+  letter-spacing: -1.5px;
+  margin: 4px 0;
+}
+.sticker-info h3 {
+  margin: 0 0 4px;
+  font-size: 18px;
+}
+.sticker-info span {
+  color: var(--gray);
+  font-size: 14px;
+}
+.quantities {
+  background: var(--soft);
+  border-radius: 16px;
+  padding: 0 14px;
+}
+.quantities div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 15px;
+  padding: 12px 0;
+}
+.quantities div + div {
+  border-top: 1px solid #ffffff14;
+}
+.quantities dd {
+  margin: 0;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.collected {
+  color: #66e3aa;
+}
 textarea {
   background: var(--base);
   resize: vertical;
@@ -471,6 +536,10 @@ textarea {
   }
 }
 @media (max-width: 370px) {
+  nav.editing button {
+    padding: 0 4px;
+    gap: 2px;
+  }
   select {
     padding: 0 24px 0 9px;
     letter-spacing: -0.35px;
