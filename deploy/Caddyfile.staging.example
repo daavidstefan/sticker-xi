@@ -1,0 +1,11 @@
+# Replace all three values with the local addresses of the staging host.
+http://{$STG_LAN_IP}:8788 {
+    bind {$STG_LAN_IP}
+    @lan remote_ip {$STG_LAN_CIDR}
+    handle @lan {
+        reverse_proxy {$STG_CLUSTER_IP}:8787
+    }
+    handle {
+        respond 403
+    }
+}

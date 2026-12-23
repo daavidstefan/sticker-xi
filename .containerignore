@@ -1,5 +1,9 @@
 *
 !package*.json
 !server.js
+!db
+!db/migrate.js
+!db/migrations
+!db/migrations/**
 !dist
 !dist/**

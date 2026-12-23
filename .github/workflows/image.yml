@@ -9,6 +9,9 @@ on:
       - 'Containerfile'
       - '.containerignore'
       - '.github/workflows/image.yml'
+      - 'db/**'
+      - 'deploy/staging/app.yaml'
+      - 'VERSION'
   workflow_dispatch:
     inputs:
       architecture:
@@ -48,11 +51,24 @@ jobs:
             if podman exec test-db pg_isready -h 127.0.0.1 -U postgres; then break; fi
             sleep 2
           done
+          podman exec -i test-db psql -U postgres -v ON_ERROR_STOP=1 < db/schema.sql
+          podman exec -i -e APP_PASSWORD="$password" test-db psql -U postgres -v ON_ERROR_STOP=1 < db/permissions.sql
+          podman exec -i -e MIGRATION_PASSWORD="$password" test-db psql -U postgres -v ON_ERROR_STOP=1 < db/migrator.sql
+          export PGHOST=127.0.0.1 PGUSER=sticker_migrator PGDATABASE=postgres PGPASSWORD="$password"
+          node db/migrate.js
+          node db/migrate.js
           TEST_DATABASE_URL="postgresql://postgres:$password@127.0.0.1:5432/postgres" npm test
       - name: Build OCI image
         run: |
           image="ghcr.io/${GITHUB_REPOSITORY,,}:$GITHUB_SHA"
-          podman build -f Containerfile --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" -t "$image" .
+          version="$(cat VERSION).$GITHUB_RUN_NUMBER"
+          [[ "$version" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.[0-9]+$ ]]
+          podman build -f Containerfile --build-arg VERSION="$version" \
+            --label "org.opencontainers.image.version=$version" \
+            --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" -t "$image" .
+          podman run --rm --read-only "$image" node --input-type=module -e \
+            'import { readMigrations } from "./db/migrate.js"; readMigrations(); await import("./server.js");'
+          echo "VERSION=$version" >> "$GITHUB_ENV"
           echo "IMAGE=$image" >> "$GITHUB_ENV"
       - name: Push image
         id: upload
@@ -63,10 +79,13 @@ jobs:
           podman push --digestfile="$RUNNER_TEMP/digest" "$IMAGE"
           digest=$(cat "$RUNNER_TEMP/digest")
           [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]]
+          if [[ "$GITHUB_EVENT_NAME" == push ]]; then
+            podman push "$IMAGE" "docker://ghcr.io/${GITHUB_REPOSITORY,,}:v$VERSION"
+          fi
           echo "digest=$digest" >> "$GITHUB_OUTPUT"
           echo "Published \`$IMAGE\`" >> "$GITHUB_STEP_SUMMARY"
 
-  promote:
+  stage:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     needs: publish
     runs-on: ubuntu-24.04
@@ -76,7 +95,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: main
-      - name: Update the Argo CD manifest for the tested commit
+      - name: Update staging only
         env:
           DIGEST: ${{ needs.publish.outputs.digest }}
         run: |
@@ -87,11 +106,12 @@ jobs:
           fi
           [[ "$DIGEST" =~ ^sha256:[0-9a-f]{64}$ ]]
           image="ghcr.io/${GITHUB_REPOSITORY,,}@$DIGEST"
-          sed -i -E "s|^( +image: )ghcr.io/${GITHUB_REPOSITORY,,}@sha256:[0-9a-f]{64}$|\1$image|" deploy/app.yaml
-          grep -Fxq "          image: $image" deploy/app.yaml
-          if git diff --quiet -- deploy/app.yaml; then exit 0; fi
+          manifest=deploy/staging/app.yaml
+          sed -i -E "s|^( +image: )ghcr.io/${GITHUB_REPOSITORY,,}@sha256:[0-9a-f]{64}$|\1$image|" "$manifest"
+          [[ $(grep -Fxc "          image: $image" "$manifest") == 2 ]]
+          if git diff --quiet -- "$manifest"; then exit 0; fi
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add -- deploy/app.yaml
-          git commit -m "Deploy Sticker XI ${GITHUB_SHA:0:12}"
+          git add -- "$manifest"
+          git commit -m "Stage Sticker XI ${GITHUB_SHA:0:12}"
           git push origin HEAD:main

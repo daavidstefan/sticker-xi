@@ -64,4 +64,4 @@ erDiagram
 
 ## Kubernetes
 
-Manifestele se află în [deploy](deploy/), cu [Kustomize](kustomization.yaml) la rădăcină. Vezi [pașii de instalare](docs/deployment.md).
+Argo CD urmărește `deploy/staging/app.yaml` în `stickerxi-stg`. După testarea în LAN, rulează `bash scripts/promote.sh` pe nodul de producție. Fiecare mediu are baza proprie. Imaginea conține [migrările SQL](db/migrations/README.md) și versiunea aplicației. Vezi [configurarea și promovarea](docs/staging.md) sau [instalarea inițială](docs/deployment.md).

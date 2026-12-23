@@ -116,6 +116,20 @@ button svg,
 .split {
   justify-content: space-between;
 }
+.staging {
+  color: #ffbf78;
+  background: #392615;
+  font-size: 13px;
+  font-weight: 650;
+  text-align: center;
+  border-radius: 12px;
+  padding: 8px;
+  margin-bottom: 12px;
+}
+.version {
+  display: block;
+  margin-top: 4px;
+}
 .brand {
   font-size: 21px;
   letter-spacing: -0.8px;

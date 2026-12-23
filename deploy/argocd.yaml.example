@@ -1,17 +1,17 @@
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
-  name: stickerxi
+  name: stickerxi-stg
   namespace: argocd
 spec:
   project: default
   destination:
     server: https://replace-with-cluster-api
-    namespace: stickerxi
+    namespace: stickerxi-stg
   source:
     repoURL: https://github.com/daavidstefan/sticker-xi.git
     targetRevision: main
-    path: deploy
+    path: deploy/staging
     directory:
       include: app.yaml
   syncPolicy:

@@ -59,19 +59,11 @@ kubectl -n stickerxi port-forward service/sticker-xi 8787:8787
 
 Testează la http://127.0.0.1:8787 pe mașina cu port-forward. Verifică /readyz, salvarea și recitirea. Port-forward este temporar.
 
-## Actualizări prin Argo CD
+## Actualizări
 
-După instalarea inițială, aplică [exemplul Application](../deploy/argocd.yaml.example) pe clusterul de administrare Argo CD, înlocuind URL-ul de destinație cu adresa exactă a clusterului înregistrat. Verifică dacă proiectul permite repo-ul și destinația. În namespace-ul stickerxi trebuie să existe deja Secret-ul și baza inițializată. Nu pune datele de conectare în Git.
+Pașii de mai sus sunt pentru inițializarea unei instalări noi cu schema inițială. Dacă ai deja producția funcțională, mergi direct la [staging și promovare](staging.md). Manifestul inițial `deploy/app.yaml` rămâne fix pentru tranziția de la vechiul flux. Nu îl sincroniza după prima promovare.
 
-Argo CD urmărește exclusiv `deploy/app.yaml` din main (Service și Deployment). Prima sincronizare schimbă referința imaginii de la tag la digest și poate produce o scurtă întrerupere din cauza strategiei Recreate. Verifică starea Synced/Healthy, apoi /readyz și /api/album. Nu mai reaplica instalarea completă pentru o actualizare obișnuită a aplicației.
-
-Un push pe main care modifică server.js, dist/, package*.json, Containerfile, .containerignore sau workflow-ul pornește testele și build-ul AMD64. După publicarea în GHCR, jobul promote scrie digestul în deploy/app.yaml dacă main este încă la commitul testat. Repo-ul trebuie să permită push cu GITHUB_TOKEN. Un push limitat la deploy/ nu declanșează alt build. Rularea manuală publică imaginea fără a modifica manifestul. După commitul botului, actualizează copia locală cu `git pull --ff-only`.
-
-### Când se schimbă schema
-
-Scripturile de inițializare nu se reaplică pe o bază existentă. Argo CD nu rulează migrări SQL. Pentru o versiune care depinde de o schimbare de schemă, pregătește separat migrarea și actualizează schema pentru instalările noi. Testează migrarea pe o copie cu date, fă backup și aplică întâi modificările compatibile cu versiunea curentă. Acordă explicit rolului sticker_app numai drepturile necesare asupra noilor tabele. Verifică datele și permisiunile înainte de push-ul codului dependent pe main.
-
-La redenumiri sau eliminări de coloane, păstrează vechea structură până când aplicația nu o mai folosește. Revenirea la un digest anterior nu anulează operațiile SQL.
+Pentru instalarea de la zero, pornește cu un build compatibil cu schema inițială. După configurarea stagingului, folosește promovarea pentru a instala versiunea curentă și toate migrările. După prima promovare, include și rolul `sticker_migrator` la restaurare.
 
 ## HTTPS
 
