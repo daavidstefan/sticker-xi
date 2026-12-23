@@ -33,7 +33,7 @@ spec:
           type: RuntimeDefault
       initContainers:
         - name: migrate
-          image: ghcr.io/daavidstefan/sticker-xi@sha256:ab6117f0a9b52b95c0f48a25e910a3a6e8dcdbfe4c1ded5b1221247bfaa4a6dc
+          image: ghcr.io/daavidstefan/sticker-xi@sha256:5dd496c5de2d4c60964b4ba13d36c64db5506f7d373218bb2aa728555709f1b1
           command: ["node", "db/migrate.js"]
           securityContext:
             allowPrivilegeEscalation: false
@@ -54,7 +54,7 @@ spec:
                   key: password
       containers:
         - name: app
-          image: ghcr.io/daavidstefan/sticker-xi@sha256:ab6117f0a9b52b95c0f48a25e910a3a6e8dcdbfe4c1ded5b1221247bfaa4a6dc
+          image: ghcr.io/daavidstefan/sticker-xi@sha256:5dd496c5de2d4c60964b4ba13d36c64db5506f7d373218bb2aa728555709f1b1
           imagePullPolicy: IfNotPresent
           securityContext:
             allowPrivilegeEscalation: false
