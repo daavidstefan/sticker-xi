@@ -1,15 +1,21 @@
 #!/usr/bin/env bash
 # Sourced by the two operator scripts. Passwords never go into Git or argv.
 prepare_migrator() {
-  local ns=$1 password secret exists
+  local ns=$1 password secret exists initialized
   secret=$(kubectl -n "$ns" get secret stickerxi-migrations --ignore-not-found -o name)
   exists=$(kubectl -n "$ns" exec postgres-0 -- psql -XAt -U postgres -d stickerxi \
     -c "SELECT EXISTS(SELECT FROM pg_roles WHERE rolname='sticker_migrator')")
   if [[ $exists == t ]]; then
     [[ -n $secret ]] || { echo 'Missing migration secret for existing role.' >&2; return 1; }
-    return 0
+    # A legacy database restore can predate the grants. Roles survive the
+    # database swap, so the role alone is not evidence of initialization.
+    initialized=$(kubectl -n "$ns" exec postgres-0 -- psql -XAt -U postgres -d stickerxi \
+      -c "SELECT to_regclass('public.schema_migrations') IS NOT NULL")
+    [[ $initialized == t ]] && return 0
+    [[ $initialized == f ]] || return 1
+  else
+    [[ $exists == f ]] || return 1
   fi
-  [[ $exists == f ]] || return 1
   if [[ -z $secret ]]; then
     password=$(openssl rand -hex 32)
     kubectl -n "$ns" create secret generic stickerxi-migrations --from-file=password=<(printf %s "$password")

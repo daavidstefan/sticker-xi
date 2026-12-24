@@ -6,7 +6,6 @@ cd "$(dirname "$0")/.."
 source scripts/database-role.sh
 stg=stickerxi-stg
 prod=stickerxi
-backup_dir=${STICKERXI_BACKUP_DIR:-"$HOME/.local/share/stickerxi/backups"}
 [[ $# -eq 0 || ( $# -eq 1 && ( $1 == --check || $1 =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ) ) ]] || { echo 'Usage: bash scripts/promote.sh [--check|X.Y.Z]' >&2; exit 2; }
 fail() { echo "$*" >&2; exit 1; }
 
@@ -58,13 +57,7 @@ resources=$(kubectl -n "$prod" apply --dry-run=server -f "$work/app.yaml" -o nam
 [[ $resources == $'service/sticker-xi\ndeployment.apps/sticker-xi' ]] || fail 'Unexpected resources or invalid manifest.'
 if [[ ${1:-} == --check ]]; then echo 'Checks passed. No changes applied.'; exit 0; fi
 
-mkdir -p "$backup_dir"
-tmp_backup=$(mktemp "$backup_dir/$(date -u +%Y%m%dT%H%M%SZ)-XXXXXX.partial")
-kubectl -n "$prod" exec postgres-0 -- pg_dump -U postgres -d stickerxi -Fc > "$tmp_backup"
-kubectl -n "$prod" exec -i postgres-0 -- pg_restore --list < "$tmp_backup" >/dev/null
-backup=${tmp_backup%.partial}.dump
-mv "$tmp_backup" "$backup"
-echo "Production backup: $backup"
+python3 -I -B scripts/history.py promote "$current" "$candidate" "$version"
 check_stage
 [[ $(image "$prod") == "$current" ]] || fail 'Production changed during promotion.'
 prepare_migrator "$prod"
