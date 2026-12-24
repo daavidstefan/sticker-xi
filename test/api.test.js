@@ -33,7 +33,7 @@ test("serves the server UI and checks write requests before touching Postgres", 
   const release = await (await fetch(url + "/api/version")).json();
   assert.equal(release.staging, process.env.ALBUM_NAMESPACE === "stickerxi-stg");
   assert.equal(release.version, process.env.ALBUM_VERSION || "0.0.0-dev");
-  assert.equal(html.includes("STAGING · Date de test"), release.staging);
+  assert.doesNotMatch(html, /STAGING · Date de test|class="staging"/);
   assert.ok(html.includes('class="version">v' + release.version + '</small>'));
   assert.equal((await fetch(url + "/db/schema.sql")).status, 404);
   const crest = await fetch(url + "/crests/petrolul.png");

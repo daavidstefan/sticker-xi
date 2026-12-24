@@ -26,9 +26,9 @@ const version = process.env.ALBUM_VERSION || "0.0.0-dev";
 const staging = process.env.ALBUM_NAMESPACE === "stickerxi-stg";
 if (!/^\d+\.\d+\.\d+(-dev)?$/.test(version)) throw Error("Invalid ALBUM_VERSION");
 const home = files.get("/index.html");
-home.content = Buffer.from(home.content.toString()
-  .replace("<!-- release -->", `<small class="version">v${version}</small>`)
-  .replace("<!-- environment -->", staging ? '<div class="staging">STAGING · Date de test</div>' : ""));
+home.content = Buffer.from(
+  home.content.toString().replace("<!-- release -->", `<small class="version">v${version}</small>`),
+);
 const codes = new Set(
   Array.from({ length: 408 }, (_, i) =>
     i < 360 ? String(i + 1) : "U" + String(i - 359).padStart(2, "0"),

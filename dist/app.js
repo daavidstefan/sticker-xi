@@ -985,59 +985,100 @@ function showSticker(id) {
     <button class="gold" id="dismiss">Închide</button>`);
   $("dismiss").onclick = () => $("modal").close();
 }
+// Process the pack in order. A second copy can be a duplicate even in an empty album.
+function previewPack(raw) {
+  const draft = { ...counts };
+  const parts = [];
+  let added = 0, dup = 0, mixed = false, error = "";
+  for (const text of raw.match(/[\s,;]+|[^\s,;]+/g) || []) {
+    if (/^[\s,;]/.test(text)) {
+      parts.push({ text });
+      continue;
+    }
+    const pair = text.split(/[-–]/).map(normalize);
+    const [a, b = a] = pair;
+    const lo = ids.indexOf(a), hi = ids.indexOf(b);
+    if (pair.length > 2 || lo < 0 || hi < lo || a.startsWith("U") !== b.startsWith("U")) {
+      error ||= "Verifică numărul sau intervalul „" + text + "”.";
+      parts.push({ text, color: "invalid" });
+      continue;
+    }
+    const before = added;
+    for (let j = lo; j <= hi; j++) {
+      const id = ids[j];
+      if (draft[id]) dup++;
+      else added++;
+      draft[id] = (draft[id] || 0) + 1;
+      if (draft[id] > 99999) error ||= "Maximum 99.999 de exemplare per număr.";
+    }
+    const fresh = added - before;
+    const color = !fresh ? "duplicate" : fresh === hi - lo + 1 ? "fresh" : "mixed";
+    if (color === "mixed") mixed = true;
+    parts.push({ text, color });
+  }
+  return { draft, parts, added, dup, mixed, error };
+}
+
 $("pack").onclick = () => {
   openModal(
     "Adaugă stickere",
-    '<p>Scrie numerele în orice ordine, separate prin spații sau virgule. Poți repeta un număr ori folosi intervale, de exemplu 12-16.</p><form id="add"><textarea id="numbers" autofocus rows="3" maxlength="16000" aria-label="Numere" placeholder="253 253 260 271 U34"></textarea><p id="result" aria-live="polite"></p><button class="gold" id="accept" disabled>Adaugă în album</button></form>',
+    `<p>Separă numerele prin spații sau virgule. Poți repeta un număr sau scrie intervale, de exemplu 12–16.</p>
+    <form id="add">
+      <div class="pack-field">
+        <div id="paint" aria-hidden="true"></div>
+        <textarea id="numbers" autofocus rows="3" maxlength="16000" spellcheck="false"
+          autocomplete="off" autocorrect="off" aria-label="Numere" aria-describedby="result err"
+          placeholder="253 253 260 271 U34"></textarea>
+      </div>
+      <div id="result" aria-live="polite" aria-atomic="true" hidden>
+        <div class="fresh"><span>De lipit</span><b id="newTotal"></b><small id="newCodes"></small></div>
+        <div class="duplicate"><span>Dubluri</span><b id="dupTotal"></b><small id="dupCodes"></small></div>
+      </div>
+      <button class="gold" id="accept" disabled>Adaugă în album</button>
+    </form>`,
   );
-  let next = null;
+  let next = null, message = "";
   if (switchFeedback) {
     // A label's default action toggles the switch instead of submitting.
     $("accept").type = "button";
     $("accept").onclick = () => $("add").requestSubmit();
   }
-  $("numbers").oninput = () => {
-    next = null;
-    $("err").textContent = "";
-    $("accept").disabled = true;
-    $("result").textContent = "";
-    const raw = $("numbers").value.trim();
-    if (!raw) return;
-    const draft = { ...counts };
-    let added = 0,
-      dup = 0;
-    for (const token of raw.split(/[\s,;]+/).filter(Boolean)) {
-      const pair = token.split(/[-–]/).map(normalize),
-        [a, b = a] = pair;
-      const lo = ids.indexOf(a),
-        hi = ids.indexOf(b);
-      if (
-        pair.length > 2 ||
-        lo < 0 ||
-        hi < lo ||
-        a.startsWith("U") !== b.startsWith("U")
-      ) {
-        $("err").textContent =
-          "Verifică numărul sau intervalul „" +
-          token +
-          "”. Nu am adăugat nimic.";
-        return;
-      }
-      for (let j = lo; j <= hi; j++) {
-        const id = ids[j];
-        if (draft[id]) dup++;
-        else added++;
-        draft[id] = (draft[id] || 0) + 1;
+  const input = $("numbers"), paint = $("paint");
+  // Keep the native textarea for iOS selection, keyboard, editing and paste.
+  input.onscroll = () => { paint.scrollTop = input.scrollTop; };
+  input.oninput = () => {
+    const { draft, parts, added, dup, mixed, error } = previewPack(input.value);
+    const fragment = document.createDocumentFragment();
+    for (const { text, color } of parts) {
+      if (!color) fragment.append(text);
+      else {
+        const span = document.createElement("span");
+        span.className = color;
+        span.textContent = text;
+        fragment.append(span);
       }
     }
-    if (!added && !dup) return;
-    if (Object.values(draft).some((n) => n > 99999)) {
-      $("err").textContent = "Maximum 99.999 de exemplare per număr.";
-      return;
-    }
-    next = draft;
-    $("result").textContent = "În album +" + added + "   /   Dubluri +" + dup;
-    $("accept").disabled = false;
+    // Preserve the last empty line when the caret follows a newline.
+    if (input.value.endsWith("\n")) fragment.append("\u200b");
+    paint.replaceChildren(fragment);
+    input.onscroll();
+    $("err").textContent = error;
+    input.setAttribute("aria-invalid", String(Boolean(error)));
+    $("result").hidden = !added && !dup;
+    $("newTotal").textContent = "+" + added;
+    $("dupTotal").textContent = "+" + dup;
+    // A single range can include both kinds. Show exactly which codes belong to each.
+    $("newCodes").textContent = mixed
+      ? ids.filter(id => !qty(id) && draft[id]).join(" · ") : "";
+    $("dupCodes").textContent = mixed
+      ? ids.flatMap(id => {
+          const copies = draft[id] - Math.max(1, qty(id));
+          if (copies > 1) return [id + " ×" + copies];
+          return copies === 1 ? [id] : [];
+        }).join(" · ") : "";
+    next = !error && (added || dup) ? draft : null;
+    message = "În album +" + added + " / Dubluri +" + dup;
+    $("accept").disabled = !next;
   };
   $("numbers").onkeydown = (e) => {
     if (e.key === "Enter" && !e.shiftKey) {
@@ -1049,7 +1090,7 @@ $("pack").onclick = () => {
     e.preventDefault();
     if (next) {
       playSound("stick");
-      save(next, $("result").textContent);
+      save(next, message);
     }
   };
 };
