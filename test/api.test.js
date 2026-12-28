@@ -30,6 +30,10 @@ test("serves the server UI and checks write requests before touching Postgres", 
   const url = "http://127.0.0.1:" + server.address().port;
   const html = await (await fetch(url)).text();
   assert.match(html, /src="app.js"/);
+  assert.match(html, /src="inventory.js"/);
+  assert.match(html, /src="crests\/superliga.png"/);
+  assert.equal((await fetch(url + "/inventory.js")).status, 200);
+  assert.equal((await fetch(url + "/crests/superliga.png")).status, 200);
   const release = await (await fetch(url + "/api/version")).json();
   assert.equal(release.staging, process.env.ALBUM_NAMESPACE === "stickerxi-stg");
   assert.equal(release.version, process.env.ALBUM_VERSION || "0.0.0-dev");

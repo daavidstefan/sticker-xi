@@ -484,6 +484,7 @@ document
 const ids = album.flatMap((g) => g[2]),
   valid = new Set(ids),
   key = "sticker-xi-2627-v1";
+const inventory = createStickerInventory(ids);
 const crests = {
   "Naționala României": "romania",
   "Universitatea Craiova": "craiova",
@@ -606,7 +607,7 @@ for (const name of clubs) $("club").add(new Option(name, name));
 const taps = [];
 function lock(active) {
   busy = active;
-  for (const id of ["pack", "share", "backup", "edit"])
+  for (const id of ["pack", "trade", "share", "backup", "edit"])
     $(id).disabled = active || !ready;
   $("undo").disabled = active || !ready || !historyList.length;
   if (!active && ready && taps.length) queueMicrotask(processTap);
@@ -762,6 +763,7 @@ async function save(next, message, undo = false) {
     if ($("modal").open) $("modal").close();
     render();
     if (message) notify(message);
+    return true;
   } catch (e) {
     taps.length = 0;
     const msg =
@@ -776,13 +778,6 @@ async function save(next, message, undo = false) {
   }
 }
 const qty = (id) => counts[id] || 0;
-function normalize(s) {
-  return s
-    .trim()
-    .toUpperCase()
-    .replace(/^U(\d)$/, "U0$1")
-    .replace(/^0+(?=\d)/, "");
-}
 function sections() {
   return album.filter(
     ([name, series]) =>
@@ -823,7 +818,7 @@ function render() {
   $("remove").setAttribute("aria-pressed", deleting);
   $("undo").disabled = busy || !historyList.length;
   $("groups").classList.toggle("deleting", deleting);
-  const q = normalize($("find").value);
+  const q = inventory.normalize($("find").value);
   const visible = (id) =>
     q
       ? id === q
@@ -962,6 +957,7 @@ function openModal(title, html) {
   $("content").innerHTML = html + '<p class="error" role="alert" id="err"></p>';
   attachFeedback($("content"));
   $("modal").showModal();
+  $("modal").scrollTop = 0;
 }
 $("close").onclick = () => $("modal").close();
 function showSticker(id) {
@@ -985,39 +981,69 @@ function showSticker(id) {
     <button class="gold" id="dismiss">Închide</button>`);
   $("dismiss").onclick = () => $("modal").close();
 }
-// Process the pack in order. A second copy can be a duplicate even in an empty album.
-function previewPack(raw) {
-  const draft = { ...counts };
-  const parts = [];
-  let added = 0, dup = 0, mixed = false, error = "";
-  for (const text of raw.match(/[\s,;]+|[^\s,;]+/g) || []) {
-    if (/^[\s,;]/.test(text)) {
-      parts.push({ text });
-      continue;
-    }
-    const pair = text.split(/[-–]/).map(normalize);
-    const [a, b = a] = pair;
-    const lo = ids.indexOf(a), hi = ids.indexOf(b);
-    if (pair.length > 2 || lo < 0 || hi < lo || a.startsWith("U") !== b.startsWith("U")) {
-      error ||= "Verifică numărul sau intervalul „" + text + "”.";
-      parts.push({ text, color: "invalid" });
-      continue;
-    }
-    const before = added;
-    for (let j = lo; j <= hi; j++) {
-      const id = ids[j];
-      if (draft[id]) dup++;
-      else added++;
-      draft[id] = (draft[id] || 0) + 1;
-      if (draft[id] > 99999) error ||= "Maximum 99.999 de exemplare per număr.";
-    }
-    const fresh = added - before;
-    const color = !fresh ? "duplicate" : fresh === hi - lo + 1 ? "fresh" : "mixed";
-    if (color === "mixed") mixed = true;
-    parts.push({ text, color });
-  }
-  return { draft, parts, added, dup, mixed, error };
+function totalCopies(group) {
+  return Object.values(group).reduce((sum, n) => sum + n, 0);
 }
+
+function listCodes(group) {
+  return Object.entries(group).map(([id, n]) => n > 1 ? id + " ×" + n : id);
+}
+
+function showSummary(title, positiveLabel, positive, negativeLabel, negative) {
+  function section(color, label, group) {
+    // All codes are canonical catalogue IDs, never the text entered by the user.
+    const chips = listCodes(group).map(code => `<li>${code}</li>`).join("");
+    return `<section class="summary-group ${color}">
+      <div class="split"><h3>${label}</h3><b>${totalCopies(group)}</b></div>
+      ${chips ? `<ul>${chips}</ul>` : "<span>Niciun sticker</span>"}
+    </section>`;
+  }
+  openModal(title, `
+    <div class="summary">
+      ${section("fresh", positiveLabel, positive)}
+      ${section("duplicate", negativeLabel, negative)}
+    </div>
+    <button class="gold" id="finish">Gata</button>`);
+  $("finish").onclick = () => $("modal").close();
+}
+
+$("trade").onclick = () => {
+  openModal("Schimb nou", `
+    <form id="exchange">
+      <p>Scrie numerele separate prin spații sau virgule. Poți folosi și intervale.</p>
+      <label class="split fresh" for="receive">Primesc <span id="receivedTotal">0</span></label>
+      <textarea id="receive" autofocus rows="2" maxlength="16000" spellcheck="false"
+        autocomplete="off" autocorrect="off" placeholder="12 33 U04" aria-describedby="receiveError"></textarea>
+      <p class="error" role="alert" id="receiveError"></p>
+      <label class="split duplicate" for="give">Ofer <span id="offeredTotal">0</span></label>
+      <textarea id="give" rows="2" maxlength="16000" spellcheck="false"
+        autocomplete="off" autocorrect="off" placeholder="22 45 U10" aria-describedby="giveHint offerError"></textarea>
+      <p class="error" role="alert" id="offerError"></p>
+      <p id="giveHint">Poți oferi doar dubluri. Exemplarul lipit rămâne în album.</p>
+      <button id="confirmTrade" type="button" class="gold" disabled>Salvează schimbul</button>
+    </form>`);
+  const receive = $("receive"), give = $("give"), confirm = $("confirmTrade");
+  function preview() {
+    const plan = inventory.trade(counts, receive.value, give.value);
+    $("receivedTotal").textContent = totalCopies(plan.received);
+    $("offeredTotal").textContent = totalCopies(plan.offered);
+    $("receiveError").textContent = plan.receiveError;
+    $("offerError").textContent = plan.offerError;
+    receive.setAttribute("aria-invalid", String(Boolean(plan.receiveError)));
+    give.setAttribute("aria-invalid", String(Boolean(plan.offerError)));
+    confirm.disabled = !plan.draft || busy;
+    return plan;
+  }
+  $("exchange").oninput = preview;
+  confirm.onclick = async () => {
+    if (busy) return;
+    const plan = preview();
+    if (!plan.draft) return;
+    confirm.disabled = receive.readOnly = give.readOnly = true;
+    if (await save(plan.draft))
+      showSummary("Schimb salvat", "Am primit", plan.received, "Am oferit", plan.offered);
+  };
+};
 
 $("pack").onclick = () => {
   openModal(
@@ -1037,7 +1063,7 @@ $("pack").onclick = () => {
       <button class="gold" id="accept" disabled>Adaugă în album</button>
     </form>`,
   );
-  let next = null, message = "";
+  let plan;
   if (switchFeedback) {
     // A label's default action toggles the switch instead of submitting.
     $("accept").type = "button";
@@ -1047,7 +1073,9 @@ $("pack").onclick = () => {
   // Keep the native textarea for iOS selection, keyboard, editing and paste.
   input.onscroll = () => { paint.scrollTop = input.scrollTop; };
   input.oninput = () => {
-    const { draft, parts, added, dup, mixed, error } = previewPack(input.value);
+    plan = inventory.pack(counts, input.value);
+    const { draft, parts, fresh, duplicates, error } = plan;
+    const added = totalCopies(fresh), dup = totalCopies(duplicates);
     const fragment = document.createDocumentFragment();
     for (const { text, color } of parts) {
       if (!color) fragment.append(text);
@@ -1068,30 +1096,24 @@ $("pack").onclick = () => {
     $("newTotal").textContent = "+" + added;
     $("dupTotal").textContent = "+" + dup;
     // A single range can include both kinds. Show exactly which codes belong to each.
-    $("newCodes").textContent = mixed
-      ? ids.filter(id => !qty(id) && draft[id]).join(" · ") : "";
-    $("dupCodes").textContent = mixed
-      ? ids.flatMap(id => {
-          const copies = draft[id] - Math.max(1, qty(id));
-          if (copies > 1) return [id + " ×" + copies];
-          return copies === 1 ? [id] : [];
-        }).join(" · ") : "";
-    next = !error && (added || dup) ? draft : null;
-    message = "În album +" + added + " / Dubluri +" + dup;
-    $("accept").disabled = !next;
+    const mixed = parts.some(part => part.color === "mixed");
+    $("newCodes").textContent = mixed ? listCodes(fresh).join(" · ") : "";
+    $("dupCodes").textContent = mixed ? listCodes(duplicates).join(" · ") : "";
+    $("accept").disabled = !draft || busy;
   };
   $("numbers").onkeydown = (e) => {
     if (e.key === "Enter" && !e.shiftKey) {
       e.preventDefault();
-      if (next) $("add").requestSubmit();
+      if (plan?.draft) $("add").requestSubmit();
     }
   };
-  $("add").onsubmit = (e) => {
+  $("add").onsubmit = async (e) => {
     e.preventDefault();
-    if (next) {
-      playSound("stick");
-      save(next, message);
-    }
+    if (!plan?.draft || busy) return;
+    $("accept").disabled = input.readOnly = true;
+    playSound("stick");
+    if (await save(plan.draft))
+      showSummary("Plic adăugat", "De lipit", plan.fresh, "Dubluri", plan.duplicates);
   };
 };
 $("share").onclick = () => {

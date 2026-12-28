@@ -33,6 +33,15 @@ body {
     max(16px, env(safe-area-inset-right)) calc(110px + var(--safe))
     max(16px, env(safe-area-inset-left));
 }
+@media (hover: hover) and (pointer: fine) {
+  html, dialog {
+    scrollbar-width: none;
+  }
+  html::-webkit-scrollbar,
+  dialog::-webkit-scrollbar {
+    display: none;
+  }
+}
 button,
 input,
 textarea,
@@ -134,6 +143,32 @@ button svg,
   border-radius: 9px;
   margin-right: 5px;
 }
+.trade-actions {
+  display: flex;
+}
+#share {
+  border-radius: 13px 0 0 13px;
+}
+#trade {
+  background: var(--tint);
+  color: #ffabb1;
+  border-radius: 0 13px 13px 0;
+  padding: 0 12px;
+}
+@media (max-width: 539px) {
+  #trade span {
+    display: none;
+  }
+  #share {
+    gap: 5px;
+    padding: 0 9px;
+  }
+}
+@media (max-width: 369px) {
+  #share svg {
+    display: none;
+  }
+}
 .brand strong,
 header button,
 #percent {
@@ -162,8 +197,8 @@ header button,
 .art {
   position: absolute;
   height: 110%;
-  width: 60%;
-  right: -5%;
+  width: 55%;
+  right: -4%;
   top: -4%;
   z-index: -1;
 }
@@ -182,15 +217,25 @@ header button,
   border-radius: 2px;
   background: linear-gradient(90deg, #397cff 33%, #ffdb34 33% 66%, #ff4949 66%);
 }
+.league {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 13px 0 0 -7px;
+}
+.league img {
+  width: clamp(44px, 12.5vw, 66px);
+  height: auto;
+}
 h1 {
-  font-size: clamp(29px, 8vw, 42px);
-  letter-spacing: -1.6px;
-  margin: 12px 0 1px;
+  font-size: clamp(23px, 6.9vw, 40px);
+  letter-spacing: -0.05em;
+  margin: 0 0 3px;
   line-height: 1.08;
 }
 .year {
   color: #ffda46;
-  font-size: 19px;
+  font-size: clamp(16px, 4.5vw, 21px);
   font-weight: 650;
   letter-spacing: -0.5px;
 }
@@ -640,6 +685,81 @@ textarea {
 }
 .error {
   color: #ff8995;
+}
+#exchange > label {
+  margin: 14px 0 7px;
+  font-weight: 650;
+}
+#exchange label span,
+.summary-group b {
+  padding: 1px 9px;
+  border-radius: 20px;
+  font-size: 14px;
+  line-height: 20px;
+  font-variant-numeric: tabular-nums;
+}
+#exchange textarea {
+  display: block;
+  resize: none;
+  font-size: 17px;
+  font-weight: 550;
+  border: 1px solid var(--line);
+}
+#exchange textarea[aria-invalid="true"] {
+  border-color: var(--red);
+}
+#receive:focus-visible {
+  outline-color: var(--green);
+}
+#exchange .error,
+#giveHint {
+  margin: 7px 0 0;
+  font-size: 13px;
+}
+.summary {
+  margin-top: 16px;
+  display: grid;
+  gap: 10px;
+}
+.summary-group {
+  padding: 14px;
+  background: var(--base);
+  border-radius: 16px;
+}
+.summary-group h3 {
+  margin: 0;
+  font-size: 16px;
+}
+.summary-group ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  list-style: none;
+  padding: 0;
+  margin: 12px 0 0;
+}
+.summary-group li {
+  font-variant-numeric: tabular-nums;
+  font-size: 16px;
+  font-weight: 650;
+  min-width: 40px;
+  text-align: center;
+  padding: 7px 10px;
+  border-radius: 10px;
+}
+.summary-group span {
+  display: block;
+  margin-top: 8px;
+  color: var(--gray);
+  font-size: 14px;
+}
+.fresh :is(li, b),
+#exchange .fresh span {
+  background: #16352b;
+}
+.duplicate :is(li, b),
+#exchange .duplicate span {
+  background: #431e27;
 }
 @media (max-width: 480px) {
   dialog {

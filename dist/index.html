@@ -16,6 +16,7 @@
     <link rel="icon" href="icon.png?v=2" />
     <link rel="manifest" href="manifest.webmanifest" />
     <link rel="stylesheet" href="style.css" />
+    <script defer src="inventory.js"></script>
     <script defer src="app.js"></script>
   </head>
   <body>
@@ -25,8 +26,11 @@
         <strong>XI</strong>
       </div>
       <div class="row">
-        <button id="share" data-ico="swap" disabled>Schimburi</button
-        ><button
+        <div class="trade-actions">
+          <button id="share" aria-label="Liste de schimb" data-ico="swap" disabled><span>Schimburi</span></button>
+          <button id="trade" aria-label="Adaugă schimb" title="Adaugă schimb" data-ico="plus" disabled><span>Adaugă schimb</span></button>
+        </div>
+        <button
           id="backup"
           aria-label="Date și backup"
           data-ico="save"
@@ -201,15 +205,16 @@
               <path d="M-59 80H59" stroke="#ffda46" stroke-width="4" />
               <path d="M-32 89H32" stroke="#fff" stroke-width="3" />
             </g>
-            <path
-              d="M126 18l3 13 13 3-13 3-3 13-3-13-13-3 13-3ZM354 155l3 15 15 3-15 3-3 15-3-15-15-3 15-3ZM310 14l2 8 8 2-8 2-2 8-2-8-8-2 8-2Z"
-              fill="white"
-            />
           </svg>
 
           <div class="eyebrow"><span class="flag"></span> PANINI · ROMÂNIA</div>
-          <h1>SuperLiga</h1>
-          <div class="year">2026 / 27</div>
+          <div class="league">
+            <img src="crests/superliga.png" alt="" width="50" height="50" />
+            <div>
+              <h1>SuperLiga</h1>
+              <div class="year">2026 / 27</div>
+            </div>
+          </div>
         </div>
         <div class="meter">
           <div class="stats">

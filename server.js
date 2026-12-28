@@ -14,6 +14,7 @@ for (const name of readdirSync(crests)) {
 }
 for (const [file, mime] of Object.entries({
   "index.html": "text/html; charset=utf-8",
+  "inventory.js": "text/javascript; charset=utf-8",
   "app.js": "text/javascript; charset=utf-8",
   "style.css": "text/css",
   "manifest.webmanifest": "application/manifest+json",
