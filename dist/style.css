@@ -144,7 +144,9 @@ button svg,
   margin-right: 5px;
 }
 .trade-actions {
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  white-space: nowrap;
 }
 #share {
   border-radius: 13px 0 0 13px;
@@ -159,13 +161,18 @@ button svg,
   #trade span {
     display: none;
   }
+}
+@media (min-width: 360px) and (max-width: 459px) {
   #share {
-    gap: 5px;
-    padding: 0 9px;
+    padding: 0 6px;
+    font-size: 13px;
+  }
+  #share svg {
+    display: none;
   }
 }
-@media (max-width: 369px) {
-  #share svg {
+@media (max-width: 359px) {
+  #share span {
     display: none;
   }
 }
