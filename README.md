@@ -11,6 +11,7 @@ Emblemele provin de la [Liga Profesionistă de Fotbal](https://lpf.ro/) și [Fed
 ## Utilizare
 
 - Albumul pornește în vizualizare. Atinge un număr pentru a vedea secțiunea, seria, starea, numărul de exemplare și dublurile disponibile pentru schimb.
+- Pe paginile cluburilor, fiecare sticker de jucător deschide și [fișa fotbalistului](docs/players.md). Numărul din titlu identifică stickerul, iar cel de pe tricoul gri este numărul jucătorului.
 - Apasă „Editează” și atinge un număr ca să îl lipești. Atingerile următoare adaugă dubluri. Fiecare modificare se salvează imediat. „Gata”, trecerea în fundal sau cinci minute de inactivitate încheie editarea și dezactivează „Scade”.
 - „Adaugă plic” colorează în verde stickerele de lipit și în roșu dublurile. Dacă îți lipsește 33 și scrii `33 33`, primul apare verde și al doilea roșu. Poți folosi și intervale sau coduri precum `12-16 U34`. Un interval invers sau un cod invalid blochează salvarea întregului plic.
 - Apasă **+** lângă „Schimburi” și completează „Primesc” și „Ofer”. Poți oferi numai dubluri pe care le aveai înainte de schimb. Cantitățile pot fi diferite. Apasă „Salvează schimbul” pentru a actualiza ambele liste simultan.

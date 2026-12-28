@@ -31,6 +31,11 @@ test("serves the server UI and checks write requests before touching Postgres", 
   const html = await (await fetch(url)).text();
   assert.match(html, /src="app.js"/);
   assert.match(html, /src="inventory.js"/);
+  assert.match(html, /src="players.js"[\s\S]+src="app.js"/);
+  assert.equal((await fetch(url + "/players.js")).status, 200);
+  const flags = await fetch(url + "/TwemojiCountryFlags.woff2");
+  assert.equal(flags.headers.get("content-type"), "font/woff2");
+  assert.equal(Buffer.from(await flags.arrayBuffer()).toString("ascii", 0, 4), "wOF2");
   assert.match(html, /src="crests\/superliga.png"/);
   assert.equal((await fetch(url + "/inventory.js")).status, 200);
   assert.equal((await fetch(url + "/crests/superliga.png")).status, 200);

@@ -960,19 +960,74 @@ function openModal(title, html) {
   $("modal").scrollTop = 0;
 }
 $("close").onclick = () => $("modal").close();
+
+const countryNames = new Intl.DisplayNames("ro", { type: "region" });
+function nationality(code) {
+  const scotland = code === "GB-SCT";
+  const name = scotland ? "Scoția" : countryNames.of(code);
+  const flag = scotland
+    ? "\u{1F3F4}\u{E0067}\u{E0062}\u{E0073}\u{E0063}\u{E0074}\u{E007F}"
+    : String.fromCodePoint(...[...code].map(c => 0x1f1e6 + c.charCodeAt(0) - 65));
+  return `<span class="country-flag" aria-hidden="true">${flag}</span> ${name}`;
+}
+
+function playerCard(player, club, badge) {
+  const { name, shirt, birth, country, height, position, foot, variant } = player;
+  return `
+    <section class="player-card">
+      <div class="player-banner">
+        <div class="player-bio">
+          <div class="player-club">${badge}${club}</div>
+          <h3>${name}</h3>
+          <span>${position}</span>
+          ${variant ? `<small>${variant}</small>` : ""}
+        </div>
+        <svg class="player-figure" viewBox="0 0 124 152" role="img" aria-label="Tricoul cu numărul ${shirt}">
+          <defs>
+            <linearGradient id="silver">
+              <stop stop-color="#84828b"/><stop offset=".46" stop-color="#e1e0e4"/>
+              <stop offset="1" stop-color="#96949f"/>
+            </linearGradient>
+            <linearGradient id="jersey" x2="0" y2="1">
+              <stop stop-color="#b9b8c2"/><stop offset="1" stop-color="#65646e"/>
+            </linearGradient>
+          </defs>
+          <path fill="url(#silver)" d="M47 48v10L32 66l30 17 30-17-15-8V48z"/>
+          <path fill="#47444f" opacity=".55" d="M47 48h30v11l-15 6-15-6z"/>
+          <path fill="url(#silver)" d="M62 5C45 5 39 15 41 30q-5-2-2 8 1 5 4 5 5 15 19 15t19-15q3 0 4-5 3-10-2-8C85 15 79 5 62 5Z"/>
+          <path fill="#575660" d="M41 31q-6-27 21-27t21 27l-4 5-2 9-15 6-15-6-2-9z"/>
+          <path fill="url(#jersey)" d="M44 58Q62 68 80 58l25 9q9 3 12 16l7 34-20 5-7-17 1 47H26l1-47-7 17-20-5 7-34q3-13 12-16Z"/>
+          <path fill="none" stroke="#52515b" stroke-width="4" d="M43 60q19 12 38 0M2 111l20 5m80 0 20-5"/>
+          <path fill="none" stroke="#efeff4" opacity=".5" stroke-width="2" d="M15 72l24-8m46 0 24 8"/>
+          <path fill="#3c3a46" opacity=".3" d="M19 69q13 6 8 36l-7 17 3-21q4-22-4-32m86 0q-13 6-8 36l7 17-3-21q-4-22 4-32M27 105l8 47h-9zm70 0-8 47h9z"/>
+          <text x="62" y="118" fill="#22212a" text-anchor="middle" font-size="46" font-weight="800">${shirt}</text>
+        </svg>
+      </div>
+      <dl class="player-stats">
+        <div><dt>Naționalitate</dt><dd>${nationality(country)}</dd></div>
+        <div><dt>Data nașterii</dt><dd><time datetime="${birth}">${birth.split("-").reverse().join(".")}</time></dd></div>
+        <div><dt>Înălțime</dt><dd>${height} cm</dd></div>
+        <div><dt>Picior preferat</dt><dd>${foot}</dd></div>
+      </dl>
+    </section>`;
+}
+
 function showSticker(id) {
   const [name, series] = album.find(([, , numbers]) => numbers.includes(id));
   const total = qty(id);
+  const player = globalThis.stickerPlayers?.get(id);
   const badge = crests[name]
     ? `<img width="42" height="42" alt="" src="crests/${crests[name]}.png">`
     : "";
-  openModal("Detalii sticker", `
+  const details = player ? playerCard(player, name, badge) : `
     <div class="sticker-info">
       ${badge}
       <strong>#${id}</strong>
       <h3>${name}</h3>
       <span>${series === "Iarnă" ? "Actualizarea de iarnă" : "Seria de bază"}</span>
-    </div>
+    </div>`;
+  openModal(player ? "Sticker #" + id : "Detalii sticker", `
+    ${details}
     <dl class="quantities">
       <div><dt>Stare</dt><dd class="${total ? "collected" : ""}">${total ? "✓ Lipit" : "Lipsă"}</dd></div>
       <div><dt>Exemplare totale</dt><dd>${total}</dd></div>

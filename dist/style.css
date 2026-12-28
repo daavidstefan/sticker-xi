@@ -554,6 +554,91 @@ dialog .gold {
   color: var(--gray);
   font-size: 14px;
 }
+/* Twemoji artwork, Twitter and contributors, CC BY 4.0.
+   https://github.com/talkjs/country-flag-emoji-polyfill */
+@font-face {
+  font-family: "Country Flags";
+  src: url("TwemojiCountryFlags.woff2") format("woff2");
+  font-display: swap;
+  unicode-range: U+1F1E6-1F1FF, U+1F3F4, U+E0061-E007A, U+E007F;
+}
+.player-card {
+  margin: 14px 0 12px;
+  border-radius: 18px;
+  border: 1px solid var(--line);
+  overflow: hidden;
+  background: #282429;
+}
+.player-banner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 37%;
+  align-items: center;
+  padding: 0 8px 0 16px;
+  background:
+    linear-gradient(112deg, transparent 62%, #ffffff0a 62% 74%, transparent 74%),
+    radial-gradient(ellipse at 86% 96%, #b11939, transparent 65%),
+    linear-gradient(120deg, #32151e, #650e24);
+}
+.player-bio {
+  padding: 16px 0;
+  overflow-wrap: anywhere;
+}
+.player-club {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.player-club img {
+  width: 25px;
+  height: 25px;
+  object-fit: contain;
+}
+.player-bio h3 {
+  font-size: clamp(20px, 5.8vw, 25px);
+  line-height: 1.1;
+  letter-spacing: -.5px;
+  margin: 12px 0 5px;
+}
+.player-bio span {
+  color: #ffdade;
+  font-size: 14px;
+}
+.player-bio small {
+  display: block;
+  margin-top: 6px;
+  font-weight: 600;
+  color: #ffda95;
+}
+.player-figure {
+  align-self: end;
+  justify-self: center;
+  width: 100%;
+  max-width: 134px;
+  height: auto;
+  margin-top: 8px;
+}
+.player-stats {
+  margin: 0;
+  padding: 14px 16px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 10px;
+  overflow-wrap: anywhere;
+}
+.player-stats dt {
+  font-size: 13px;
+  color: var(--gray);
+}
+.player-stats dd {
+  font-size: 15px;
+  font-weight: 600;
+  margin: 3px 0 0;
+}
+.country-flag {
+  font: 17px/1 "Apple Color Emoji", "Country Flags", "Noto Color Emoji", sans-serif;
+}
 .quantities {
   background: var(--soft);
   border-radius: 16px;
@@ -771,6 +856,32 @@ textarea {
 @media (max-width: 480px) {
   dialog {
     margin: auto auto 6px;
+  }
+}
+@media (max-height: 700px) {
+  .player-card {
+    margin: 8px 0;
+  }
+  .player-bio {
+    padding: 10px 0;
+  }
+  .player-figure {
+    max-width: 102px;
+  }
+  .player-stats {
+    padding: 10px 14px;
+    row-gap: 9px;
+  }
+  .player-card + .quantities {
+    margin: 0;
+  }
+  .player-card + .quantities div {
+    padding: 9px 0;
+  }
+}
+@media (max-height: 610px) {
+  .player-card ~ #dismiss {
+    display: none;
   }
 }
 @media (max-width: 370px) {
