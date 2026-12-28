@@ -971,6 +971,60 @@ function nationality(code) {
   return `<span class="country-flag" aria-hidden="true">${flag}</span> ${name}`;
 }
 
+function playerFigure(shirt) {
+  return `
+    <svg class="player-figure" viewBox="0 0 180 212" role="img" aria-label="Tricoul cu numărul ${shirt}">
+      <defs>
+        <linearGradient id="skin">
+          <stop stop-color="#aaa9b3"/><stop offset=".48" stop-color="#e4e3e7"/>
+          <stop offset="1" stop-color="#918f9b"/>
+        </linearGradient>
+        <linearGradient id="fade" x2="0" y2="1">
+          <stop stop-color="#1b1a21"/><stop offset=".4" stop-color="#302f38"/>
+          <stop offset=".69" stop-color="#777580"/><stop offset="1" stop-color="#a7a5ae" stop-opacity=".15"/>
+        </linearGradient>
+        <linearGradient id="jersey" x2=".18" y2="1">
+          <stop stop-color="#f0eff3"/><stop offset=".48" stop-color="#bebdc8"/>
+          <stop offset="1" stop-color="#868591"/>
+        </linearGradient>
+        <linearGradient id="arm" x2=".3" y2="1">
+          <stop stop-color="#797782"/><stop offset=".44" stop-color="#cccad3"/>
+          <stop offset=".8" stop-color="#a5a3af"/><stop offset="1" stop-color="#ceccd5"/>
+        </linearGradient>
+        <g id="bent-arm">
+          <path fill="url(#arm)" d="M25 108c-4 9-10 15-14 25l-7 12q-4 7 3 13c7 7 17 10 29 18l7-12-19-17q11-10 19-28Z"/>
+          <path fill="#64626e" opacity=".55" d="M24 147l19 17-3 5-18-17-7-3 6-5 13-27 9 2q-8 18-19 28Z"/>
+          <path fill="none" stroke="#dedde4" stroke-width="2" d="M21 120 7 147q-2 5 2 8l13 9"/>
+          <path fill="url(#skin)" d="M35 175l6-12 9 3 11-2q4 1 1 4l-7 3 9 4q4 3 0 5 2 4-2 5 0 4-4 4-2 4-6 2l-11-8Z"/>
+          <path fill="none" stroke="#777682" stroke-linecap="round" stroke-width="1.7" d="m64 180-12-5m10 10-12-6m8 10-10-6"/>
+        </g>
+        <g id="sleeve">
+          <path fill="url(#jersey)" d="M42 77Q32 80 28 92l-11 21 29 12 9-25-3-15Z"/>
+          <path fill="#565560" d="m19 108 29 12-2 6-30-12Z"/>
+          <path fill="#5b5a68" opacity=".5" d="m45 94 6 14-5 12-8-4 6-4-7-3 9 1Z"/>
+          <path fill="none" stroke="#f8f8fc" stroke-width="1.8" d="m22 103 8-15q3-6 12-9"/>
+        </g>
+      </defs>
+      <!-- Neck, ears and tapered hair, seen from behind. -->
+      <path fill="url(#skin)" d="M73 40h34v20l8 9-25 16-25-16 8-9Z"/>
+      <path fill="#686671" opacity=".5" d="M73 45h34v11L90 67 73 59Z"/>
+      <path fill="url(#skin)" d="M66 31q-7-4-3 8t7 8q5 14 20 14t20-14q4 4 7-8t-3-8Q114 8 90 8T66 31Z"/>
+      <path fill="url(#fade)" d="M66 31Q63 7 90 7t24 24l-4 11-3 11q-15 10-34 0l-3-11Z"/>
+      <path fill="#24232c" d="M65 26Q60 14 72 9l-3-2 12-1-2-3 11 2q8-5 16 3l2-2q10 8 7 20-10-7-25-6t-25 6Z"/>
+      <path fill="none" stroke="#494750" stroke-linecap="round" stroke-width="2" d="M70 18q3-7 13-8m-5 5q8-7 18-6m-6 5q13-5 19 3"/>
+      <!-- Shirt and shoulder piping. -->
+      <path fill="url(#jersey)" d="M68 64Q90 73 112 64l26 13q-13 12-8 42l-4 44 8 49H46l8-49-4-44q5-30-8-42Z"/>
+      <path fill="#585765" opacity=".45" d="M51 101l10 53-4 13 14 10-14-2-7 37h-4l8-49-4-44Zm78 0-10 53 4 13-14 10 14-2 7 37h4l-8-49 4-44Z"/>
+      <use href="#bent-arm"/><use href="#bent-arm" transform="translate(180) scale(-1 1)"/>
+      <use href="#sleeve"/><use href="#sleeve" transform="translate(180) scale(-1 1)"/>
+      <path fill="none" stroke="#5d5c68" stroke-width="4" d="m39 81 27-13m48 0 27 13"/>
+      <path fill="none" stroke="#383741" stroke-width="6" d="M68 65q22 11 44 0"/>
+      <path fill="none" stroke="#efeff4" stroke-width="2" d="M68 70q22 11 44 0"/>
+      <path fill="none" stroke="#686675" stroke-width="2" opacity=".6" d="m56 198 30-7 36 4m-61-8 33-5"/>
+      <text x="90" y="146" fill="#22212a" text-anchor="middle" font-size="57" font-weight="800">${shirt}</text>
+    </svg>`;
+}
+
 function playerCard(player, club, badge) {
   const { name, shirt, birth, country, height, position, foot, variant } = player;
   return `
@@ -982,26 +1036,7 @@ function playerCard(player, club, badge) {
           <span>${position}</span>
           ${variant ? `<small>${variant}</small>` : ""}
         </div>
-        <svg class="player-figure" viewBox="0 0 124 152" role="img" aria-label="Tricoul cu numărul ${shirt}">
-          <defs>
-            <linearGradient id="silver">
-              <stop stop-color="#84828b"/><stop offset=".46" stop-color="#e1e0e4"/>
-              <stop offset="1" stop-color="#96949f"/>
-            </linearGradient>
-            <linearGradient id="jersey" x2="0" y2="1">
-              <stop stop-color="#b9b8c2"/><stop offset="1" stop-color="#65646e"/>
-            </linearGradient>
-          </defs>
-          <path fill="url(#silver)" d="M47 48v10L32 66l30 17 30-17-15-8V48z"/>
-          <path fill="#47444f" opacity=".55" d="M47 48h30v11l-15 6-15-6z"/>
-          <path fill="url(#silver)" d="M62 5C45 5 39 15 41 30q-5-2-2 8 1 5 4 5 5 15 19 15t19-15q3 0 4-5 3-10-2-8C85 15 79 5 62 5Z"/>
-          <path fill="#575660" d="M41 31q-6-27 21-27t21 27l-4 5-2 9-15 6-15-6-2-9z"/>
-          <path fill="url(#jersey)" d="M44 58Q62 68 80 58l25 9q9 3 12 16l7 34-20 5-7-17 1 47H26l1-47-7 17-20-5 7-34q3-13 12-16Z"/>
-          <path fill="none" stroke="#52515b" stroke-width="4" d="M43 60q19 12 38 0M2 111l20 5m80 0 20-5"/>
-          <path fill="none" stroke="#efeff4" opacity=".5" stroke-width="2" d="M15 72l24-8m46 0 24 8"/>
-          <path fill="#3c3a46" opacity=".3" d="M19 69q13 6 8 36l-7 17 3-21q4-22-4-32m86 0q-13 6-8 36l7 17-3-21q-4-22 4-32M27 105l8 47h-9zm70 0-8 47h9z"/>
-          <text x="62" y="118" fill="#22212a" text-anchor="middle" font-size="46" font-weight="800">${shirt}</text>
-        </svg>
+        ${playerFigure(shirt)}
       </div>
       <dl class="player-stats">
         <div><dt>Naționalitate</dt><dd>${nationality(country)}</dd></div>
